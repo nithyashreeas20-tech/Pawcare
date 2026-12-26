@@ -1,0 +1,645 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Register a Veterinarian</title>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: #f0f4f8;
+      min-height: 100vh;
+      color: #1a202c;
+    }
+
+    /* ── NAV ── */
+    nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #fff;
+      padding: 0 28px;
+      height: 58px;
+      border-bottom: 1px solid #e8edf2;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 1px 4px rgba(0,0,0,.06);
+    }
+    .nav-left { font-size: 22px; cursor: pointer; color: #555; }
+    .nav-center {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-family: 'Nunito', sans-serif;
+      font-weight: 800;
+      font-size: 1.15rem;
+      color: #1a202c;
+    }
+    .nav-center span.icon { font-size: 1.4rem; }
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-family: 'Nunito', sans-serif;
+      font-weight: 700;
+      font-size: .95rem;
+      color: #1a202c;
+    }
+    .avatar {
+      width: 38px; height: 38px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #f472b6, #ec4899);
+      color: #fff;
+      font-weight: 800;
+      font-size: .9rem;
+      display: flex; align-items: center; justify-content: center;
+    }
+
+    /* ── WRAPPER ── */
+    .page-wrap {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 36px 24px 60px;
+    }
+
+    /* ── HERO BANNER ── */
+    .hero {
+      background: linear-gradient(135deg, #dbeafe 0%, #e0f2fe 60%, #bfdbfe 100%);
+      border-radius: 18px;
+      padding: 36px 40px;
+      margin-bottom: 32px;
+      display: flex;
+      align-items: center;
+      gap: 22px;
+    }
+    .hero-icon {
+      font-size: 3.2rem;
+      filter: drop-shadow(0 2px 6px rgba(59,130,246,.25));
+      flex-shrink: 0;
+    }
+    .hero-text h1 {
+      font-family: 'Nunito', sans-serif;
+      font-weight: 800;
+      font-size: 1.65rem;
+      color: #1a202c;
+      margin-bottom: 5px;
+    }
+    .hero-text p {
+      color: #4b5563;
+      font-size: .97rem;
+    }
+
+    /* ── MAIN GRID ── */
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 360px;
+      gap: 28px;
+      align-items: start;
+    }
+
+    /* ── CARD ── */
+    .card {
+      background: #fff;
+      border-radius: 16px;
+      padding: 32px 36px;
+      box-shadow: 0 2px 12px rgba(0,0,0,.07);
+    }
+
+    .card-title {
+      font-family: 'Nunito', sans-serif;
+      font-weight: 800;
+      font-size: 1.15rem;
+      color: #1a202c;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      margin-bottom: 28px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid #f0f4f8;
+    }
+
+    /* ── FORM ── */
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 22px;
+    }
+    .form-group { display: flex; flex-direction: column; gap: 7px; }
+    .form-group.full { grid-column: 1 / -1; }
+
+    label {
+      font-size: .82rem;
+      font-weight: 600;
+      color: #374151;
+      letter-spacing: .01em;
+    }
+    label .req { color: #ef4444; margin-left: 2px; }
+
+    input[type="text"],
+    input[type="email"],
+    input[type="tel"],
+    select,
+    textarea {
+      width: 100%;
+      padding: 11px 15px;
+      border: 1.5px solid #e5e7eb;
+      border-radius: 10px;
+      font-family: 'Inter', sans-serif;
+      font-size: .93rem;
+      color: #1a202c;
+      background: #fff;
+      transition: border-color .2s, box-shadow .2s;
+      outline: none;
+      appearance: none;
+    }
+    input:focus, select:focus, textarea:focus {
+      border-color: #3b82f6;
+      box-shadow: 0 0 0 3px rgba(59,130,246,.12);
+    }
+    select { cursor: pointer; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%236b7280' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 12px center; padding-right: 36px; }
+    textarea { resize: vertical; min-height: 90px; }
+
+    /* Days checkboxes */
+    .days-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 4px;
+    }
+    .day-chip {
+      display: flex;
+      align-items: center;
+      gap: 0;
+    }
+    .day-chip input[type="checkbox"] { display: none; }
+    .day-chip label {
+      padding: 8px 16px;
+      border: 1.5px solid #e5e7eb;
+      border-radius: 20px;
+      font-size: .83rem;
+      font-weight: 600;
+      cursor: pointer;
+      color: #4b5563;
+      background: #f9fafb;
+      transition: all .18s;
+      letter-spacing: 0;
+    }
+    .day-chip input[type="checkbox"]:checked + label {
+      background: #eff6ff;
+      border-color: #3b82f6;
+      color: #2563eb;
+    }
+
+    /* Time fields */
+    .time-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .time-row span { color: #6b7280; font-size: .85rem; font-weight: 500; }
+    .time-row input[type="time"] {
+      flex: 1;
+      padding: 10px 13px;
+      border: 1.5px solid #e5e7eb;
+      border-radius: 10px;
+      font-family: 'Inter', sans-serif;
+      font-size: .92rem;
+      color: #1a202c;
+      outline: none;
+      transition: border-color .2s, box-shadow .2s;
+    }
+    .time-row input[type="time"]:focus {
+      border-color: #3b82f6;
+      box-shadow: 0 0 0 3px rgba(59,130,246,.12);
+    }
+
+    /* ── SUBMIT BTN ── */
+    .btn-wrap {
+      margin-top: 30px;
+      display: flex;
+      gap: 14px;
+      align-items: center;
+    }
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 13px 32px;
+      font-family: 'Nunito', sans-serif;
+      font-weight: 800;
+      font-size: 1rem;
+      cursor: pointer;
+      box-shadow: 0 4px 14px rgba(59,130,246,.35);
+      transition: transform .15s, box-shadow .15s;
+    }
+    .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 6px 18px rgba(59,130,246,.4); }
+    .btn-primary:active { transform: translateY(0); }
+    .btn-secondary {
+      padding: 13px 24px;
+      border: 1.5px solid #e5e7eb;
+      border-radius: 10px;
+      background: #fff;
+      font-family: 'Nunito', sans-serif;
+      font-weight: 700;
+      font-size: .95rem;
+      color: #6b7280;
+      cursor: pointer;
+      transition: border-color .2s, color .2s;
+    }
+    .btn-secondary:hover { border-color: #9ca3af; color: #374151; }
+
+    /* ── SIDEBAR ── */
+    .sidebar { display: flex; flex-direction: column; gap: 20px; }
+
+    /* Summary card */
+    .summary-card { background: #fff; border-radius: 16px; padding: 26px 28px; box-shadow: 0 2px 12px rgba(0,0,0,.07); }
+    .summary-title {
+      font-family: 'Nunito', sans-serif;
+      font-weight: 800;
+      font-size: 1.05rem;
+      color: #1a202c;
+      display: flex; align-items: center; gap: 8px;
+      margin-bottom: 20px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid #f0f4f8;
+    }
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 9px 0;
+      border-bottom: 1px solid #f9fafb;
+      font-size: .88rem;
+    }
+    .summary-row:last-child { border-bottom: none; }
+    .summary-label { display: flex; align-items: center; gap: 6px; color: #6b7280; font-weight: 500; }
+    .summary-value { font-weight: 700; color: #1a202c; font-size: .88rem; }
+    .summary-value.empty { color: #9ca3af; font-weight: 500; }
+    .summary-value.highlight { color: #16a34a; }
+
+    /* Info box */
+    .info-box {
+      background: #eff6ff;
+      border-radius: 12px;
+      padding: 16px 18px;
+      margin-top: 18px;
+    }
+    .info-box-title {
+      font-family: 'Nunito', sans-serif;
+      font-weight: 700;
+      font-size: .88rem;
+      color: #1d4ed8;
+      display: flex; align-items: center; gap: 6px;
+      margin-bottom: 7px;
+    }
+    .info-box p { font-size: .83rem; color: #3b82f6; line-height: 1.55; }
+
+    /* Tips card */
+    .tips-card {
+      background: #fff;
+      border-radius: 16px;
+      padding: 22px 24px;
+      box-shadow: 0 2px 12px rgba(0,0,0,.07);
+    }
+    .tips-title {
+      font-family: 'Nunito', sans-serif;
+      font-weight: 800;
+      font-size: .95rem;
+      color: #1a202c;
+      display: flex; align-items: center; gap: 7px;
+      margin-bottom: 14px;
+    }
+    .tip {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      padding: 8px 0;
+      border-bottom: 1px solid #f0f4f8;
+      font-size: .83rem;
+      color: #4b5563;
+      line-height: 1.5;
+    }
+    .tip:last-child { border-bottom: none; }
+    .tip-icon { font-size: 1rem; flex-shrink: 0; margin-top: 1px; }
+
+    /* ── SUCCESS TOAST ── */
+    .toast {
+      position: fixed;
+      bottom: 32px; right: 32px;
+      background: #16a34a;
+      color: #fff;
+      padding: 14px 22px;
+      border-radius: 12px;
+      font-family: 'Nunito', sans-serif;
+      font-weight: 700;
+      font-size: .95rem;
+      display: flex; align-items: center; gap: 9px;
+      box-shadow: 0 6px 20px rgba(22,163,74,.35);
+      transform: translateY(80px);
+      opacity: 0;
+      transition: transform .35s cubic-bezier(.34,1.56,.64,1), opacity .3s;
+      z-index: 999;
+    }
+    .toast.show { transform: translateY(0); opacity: 1; }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 900px) {
+      .grid { grid-template-columns: 1fr; }
+      .sidebar { order: -1; }
+      .form-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<script>
+  // only admins may visit this page
+  window.addEventListener('load', () => {
+    const role = localStorage.getItem('userRole');
+    if (role !== 'ADMIN') {
+      alert('Access denied: only administrators can register veterinarians.');
+      window.location.href = (role === 'ADMIN' ? 'admin-products.html' : 'dashboard.html');
+    }
+  });
+</script>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-left"></div>
+  <div class="nav-center">
+    <span class="icon">🩺</span> Register Veterinarian
+  </div>
+  <div class="nav-right">
+    <div class="avatar">Y</div>
+    Yuktha A S
+  </div>
+</nav>
+
+<!-- PAGE -->
+<div class="page-wrap">
+
+  <!-- HERO -->
+  <div class="hero">
+    <div class="hero-icon">🩺</div>
+    <div class="hero-text">
+      <h1>Register a Veterinarian</h1>
+      <p>Add a new vet to the system — fill in their details, specialization, and availability.</p>
+    </div>
+  </div>
+
+  <!-- GRID -->
+  <div class="grid">
+
+    <!-- FORM CARD -->
+    <div class="card">
+      <div class="card-title">
+        📋 Veterinarian Details
+      </div>
+
+      <div class="form-grid">
+
+        <!-- Name -->
+        <div class="form-group">
+          <label>Name <span class="req">*</span></label>
+          <input type="text" id="vetName" placeholder="Dr. Jane Smith" oninput="updateSummary()" />
+        </div>
+
+        <!-- Specialization -->
+        <div class="form-group">
+          <label>Specialization</label>
+          <select id="vetSpec" onchange="updateSummary()">
+            <option value="">-- Select specialization --</option>
+            <option>General Practice</option>
+            <option>Surgery</option>
+            <option>Dermatology</option>
+            <option>Dentistry</option>
+            <option>Cardiology</option>
+            <option>Oncology</option>
+            <option>Neurology</option>
+            <option>Orthopedics</option>
+            <option>Ophthalmology</option>
+            <option>Emergency & Critical Care</option>
+          </select>
+        </div>
+
+        <!-- Phone -->
+        <div class="form-group">
+          <label>Phone</label>
+          <input type="tel" id="vetPhone" placeholder="+91 98765 43210" oninput="updateSummary()" />
+        </div>
+
+        <!-- Email -->
+        <div class="form-group">
+          <label>Email</label>
+          <input type="email" id="vetEmail" placeholder="dr.jane@vetclinic.com" oninput="updateSummary()" />
+        </div>
+
+        <!-- Experience -->
+        <div class="form-group">
+          <label>Years of Experience</label>
+          <select id="vetExp" onchange="updateSummary()">
+            <option value="">-- Select --</option>
+            <option>Less than 1 year</option>
+            <option>1–3 years</option>
+            <option>3–5 years</option>
+            <option>5–10 years</option>
+            <option>10+ years</option>
+          </select>
+        </div>
+
+        <!-- Consult Fee -->
+        <div class="form-group">
+          <label>Consultation Fee (₹)</label>
+          <input type="text" id="vetFee" placeholder="e.g. 300" oninput="updateSummary()" />
+        </div>
+
+        <!-- Available Days -->
+        <div class="form-group full">
+          <label>Available Days</label>
+          <div class="days-grid">
+            <div class="day-chip"><input type="checkbox" id="mon" value="Mon" onchange="updateSummary()"><label for="mon">Mon</label></div>
+            <div class="day-chip"><input type="checkbox" id="tue" value="Tue" onchange="updateSummary()"><label for="tue">Tue</label></div>
+            <div class="day-chip"><input type="checkbox" id="wed" value="Wed" onchange="updateSummary()"><label for="wed">Wed</label></div>
+            <div class="day-chip"><input type="checkbox" id="thu" value="Thu" onchange="updateSummary()"><label for="thu">Thu</label></div>
+            <div class="day-chip"><input type="checkbox" id="fri" value="Fri" onchange="updateSummary()"><label for="fri">Fri</label></div>
+            <div class="day-chip"><input type="checkbox" id="sat" value="Sat" onchange="updateSummary()"><label for="sat">Sat</label></div>
+            <div class="day-chip"><input type="checkbox" id="sun" value="Sun" onchange="updateSummary()"><label for="sun">Sun</label></div>
+          </div>
+        </div>
+
+        <!-- Timings -->
+        <div class="form-group full">
+          <label>Consultation Hours</label>
+          <div class="time-row">
+            <input type="time" id="timeFrom" value="09:00" onchange="updateSummary()" />
+            <span>to</span>
+            <input type="time" id="timeTo" value="17:00" onchange="updateSummary()" />
+          </div>
+        </div>
+
+        <!-- Notes -->
+        <div class="form-group full">
+          <label>Additional Notes</label>
+          <textarea id="vetNotes" placeholder="Any additional information about the vet…"></textarea>
+        </div>
+
+      </div><!-- /form-grid -->
+
+      <div class="btn-wrap">
+        <button class="btn-primary" onclick="registerVet()">
+          ✅ Register Vet
+        </button>
+        <button class="btn-secondary" onclick="resetForm()">Cancel</button>
+      </div>
+
+    </div><!-- /card -->
+
+    <!-- SIDEBAR -->
+    <div class="sidebar">
+
+      <!-- Summary -->
+      <div class="summary-card">
+        <div class="summary-title">📋 Registration Summary</div>
+
+        <div class="summary-row">
+          <span class="summary-label">👨‍⚕️ Name</span>
+          <span class="summary-value empty" id="sumName">Not entered</span>
+        </div>
+        <div class="summary-row">
+          <span class="summary-label">🔬 Specialization</span>
+          <span class="summary-value empty" id="sumSpec">Not selected</span>
+        </div>
+        <div class="summary-row">
+          <span class="summary-label">📞 Phone</span>
+          <span class="summary-value empty" id="sumPhone">Not entered</span>
+        </div>
+        <div class="summary-row">
+          <span class="summary-label">📧 Email</span>
+          <span class="summary-value empty" id="sumEmail">Not entered</span>
+        </div>
+        <div class="summary-row">
+          <span class="summary-label">📅 Available Days</span>
+          <span class="summary-value empty" id="sumDays">Not selected</span>
+        </div>
+        <div class="summary-row">
+          <span class="summary-label">💰 Consult Fee</span>
+          <span class="summary-value highlight" id="sumFee">—</span>
+        </div>
+
+        <div class="info-box">
+          <div class="info-box-title">ℹ️ What happens next?</div>
+          <p>After registering, the vet will appear in the appointment booking flow. Pet owners can select them when scheduling a visit.</p>
+        </div>
+      </div>
+
+      <!-- Tips -->
+      <div class="tips-card">
+        <div class="tips-title">💡 Registration Tips</div>
+        <div class="tip"><span class="tip-icon">✔️</span>Make sure the vet's phone and email are active — owners may be contacted directly.</div>
+        <div class="tip"><span class="tip-icon">📅</span>Select all days the vet is available to maximise appointment slots.</div>
+        <div class="tip"><span class="tip-icon">🔬</span>Adding a specialization helps owners find the right vet for their pet's needs.</div>
+        <div class="tip"><span class="tip-icon">💰</span>Consultation fee will be shown to owners before booking.</div>
+      </div>
+
+    </div><!-- /sidebar -->
+  </div><!-- /grid -->
+</div><!-- /page-wrap -->
+
+<!-- TOAST -->
+<div class="toast" id="toast">✅ Veterinarian registered successfully!</div>
+
+<script>
+  function updateSummary() {
+    const name  = document.getElementById('vetName').value.trim();
+    const spec  = document.getElementById('vetSpec').value;
+    const phone = document.getElementById('vetPhone').value.trim();
+    const email = document.getElementById('vetEmail').value.trim();
+    const fee   = document.getElementById('vetFee').value.trim();
+
+    const days = [...document.querySelectorAll('.days-grid input:checked')].map(c => c.value);
+
+    setText('sumName',  name  || null);
+    setText('sumSpec',  spec  || null);
+    setText('sumPhone', phone || null);
+    setText('sumEmail', email || null);
+    setText('sumDays',  days.length ? days.join(', ') : null);
+
+    const feeEl = document.getElementById('sumFee');
+    if (fee) { feeEl.textContent = '₹' + fee; feeEl.classList.remove('empty'); feeEl.classList.add('highlight'); }
+    else      { feeEl.textContent = '—'; feeEl.classList.add('empty'); feeEl.classList.remove('highlight'); }
+  }
+
+  function setText(id, val) {
+    const el = document.getElementById(id);
+    if (val) { el.textContent = val; el.classList.remove('empty'); }
+    else      { el.textContent = 'Not entered'; el.classList.add('empty'); }
+    if (id === 'sumDays' && !val) el.textContent = 'Not selected';
+    if (id === 'sumSpec' && !val) el.textContent = 'Not selected';
+  }
+
+  async function registerVet() {
+    const name = document.getElementById('vetName').value.trim();
+    if (!name) {
+      document.getElementById('vetName').focus();
+      document.getElementById('vetName').style.borderColor = '#ef4444';
+      return;
+    }
+    document.getElementById('vetName').style.borderColor = '';
+
+    // build payload matching backend Vet model
+    const spec = document.getElementById('vetSpec').value;
+    const phone = document.getElementById('vetPhone').value.trim();
+    const email = document.getElementById('vetEmail').value.trim();
+    const days = [...document.querySelectorAll('.days-grid input:checked')].map(c => c.value);
+
+    const payload = {
+      name: name,
+      specialization: spec,
+      phone: phone,
+      email: email,
+      availableDays: days.join(',')
+    };
+
+    try {
+      const res = await fetch('http://localhost:8080/api/vets', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      if (res.ok) {
+        const created = await res.json();
+        // save for redirect selection
+        localStorage.setItem('lastVetId', created.id);
+        localStorage.setItem('lastVetName', created.name);
+        // show toast briefly then redirect
+        const toast = document.getElementById('toast');
+        toast.textContent = '✅ Veterinarian registered successfully! Redirecting…';
+        toast.classList.add('show');
+        setTimeout(() => { window.location.href = 'book-appointment.html'; }, 1500);
+      } else {
+        const err = await res.text();
+        alert('Failed to register vet: ' + err);
+      }
+    } catch (e) {
+      alert('Network error: ' + e.message);
+    }
+  }
+
+  function resetForm() {
+    document.querySelectorAll('input[type="text"], input[type="email"], input[type="tel"], textarea').forEach(el => el.value = '');
+    document.querySelectorAll('select').forEach(el => el.selectedIndex = 0);
+    document.querySelectorAll('input[type="checkbox"]').forEach(el => el.checked = false);
+    document.getElementById('timeFrom').value = '09:00';
+    document.getElementById('timeTo').value   = '17:00';
+    updateSummary();
+  }
+</script>
+</body>
+</html>

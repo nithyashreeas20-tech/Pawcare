@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login - PawCare 🐾</title>
+
+  <!-- Bootstrap 5: gives us grid, buttons, responsive layout -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <!-- Google Fonts: Fredoka One = fun headings, Nunito = readable body text -->
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+
+  <style>
+    /* =============================================
+       GLOBAL RESET & BASE STYLES
+    ============================================= */
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Nunito', sans-serif;
+      min-height: 100vh;
+      /* Full-page animated gradient background */
+      background: linear-gradient(135deg, #ffecd2, #fcb69f, #ffecd2, #a1c4fd);
+      background-size: 400% 400%;
+      animation: bgShift 8s ease infinite; /* slowly shifts colors */
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    /* Keyframe: smoothly moves the background gradient */
+    @keyframes bgShift {
+      0%   { background-position: 0% 50%; }
+      50%  { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    /* =============================================
+       LOGIN CARD — the white box in the center
+    ============================================= */
+    .login-card {
+      background: white;
+      border-radius: 28px;
+      padding: 50px 45px;
+      width: 100%;
+      max-width: 460px;
+      box-shadow: 0 25px 60px rgba(0,0,0,0.15); /* deep shadow for floating effect */
+      position: relative;
+      overflow: hidden; /* hides decorative circles that go outside */
+    }
+
+    /* Decorative circle top-right corner (purely visual) */
+    .login-card::before {
+      content: '';
+      position: absolute;
+      top: -40px;
+      right: -40px;
+      width: 140px;
+      height: 140px;
+      background: linear-gradient(135deg, #ff6b6b22, #feca5722);
+      border-radius: 50%;
+    }
+
+    /* Decorative circle bottom-left corner */
+    .login-card::after {
+      content: '';
+      position: absolute;
+      bottom: -50px;
+      left: -50px;
+      width: 160px;
+      height: 160px;
+      background: linear-gradient(135deg, #48dbfb22, #ff9ff322);
+      border-radius: 50%;
+    }
+
+    /* =============================================
+       PET ICON — bouncing emoji at top of card
+    ============================================= */
+    .pet-icon {
+      font-size: 4rem;
+      text-align: center;
+      display: block;
+      animation: bounce 2s ease-in-out infinite;
+    }
+
+    @keyframes bounce {
+      0%, 100% { transform: translateY(0px); }
+      50%       { transform: translateY(-12px); }
+    }
+
+    /* =============================================
+       HEADINGS
+    ============================================= */
+    .login-card h2 {
+      font-family: 'Fredoka One', cursive;
+      font-size: 2rem;
+      color: #2d3436;
+      text-align: center;
+      margin: 10px 0 5px;
+    }
+
+    .login-card .subtitle {
+      text-align: center;
+      color: #888;
+      font-size: 0.95rem;
+      margin-bottom: 30px;
+    }
+
+    /* =============================================
+       FORM INPUT FIELDS
+    ============================================= */
+    .form-label {
+      font-weight: 700;
+      color: #555;
+      font-size: 0.9rem;
+      margin-bottom: 6px;
+    }
+
+    .form-control {
+      border: 2px solid #f0f0f0;
+      border-radius: 14px;
+      padding: 12px 16px;
+      font-family: 'Nunito', sans-serif;
+      font-size: 0.95rem;
+      transition: border-color 0.3s, box-shadow 0.3s;
+      background: #fafafa;
+    }
+
+    /* When user clicks on input field — highlight with pink */
+    .form-control:focus {
+      border-color: #ff6b6b;
+      box-shadow: 0 0 0 4px rgba(255, 107, 107, 0.12);
+      background: white;
+      outline: none;
+    }
+
+    /* =============================================
+       PASSWORD FIELD WITH SHOW/HIDE BUTTON
+    ============================================= */
+    .password-wrapper {
+      position: relative; /* needed to position the eye button inside */
+    }
+
+    /* The eye icon button sits inside the password input on the right */
+    .toggle-pass {
+      position: absolute;
+      right: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: none;
+      border: none;
+      cursor: pointer;
+      font-size: 1.1rem;
+      color: #aaa;
+      transition: color 0.2s;
+    }
+
+    .toggle-pass:hover { color: #ff6b6b; }
+
+    /* =============================================
+       LOGIN BUTTON
+    ============================================= */
+    .btn-login {
+      background: linear-gradient(135deg, #ff6b6b, #ff9ff3);
+      color: white;
+      border: none;
+      padding: 14px;
+      border-radius: 14px;
+      font-family: 'Nunito', sans-serif;
+      font-size: 1.05rem;
+      font-weight: 800;
+      width: 100%;
+      cursor: pointer;
+      transition: transform 0.2s, box-shadow 0.2s;
+      box-shadow: 0 6px 20px rgba(255, 107, 107, 0.35);
+      margin-top: 10px;
+      letter-spacing: 0.3px;
+    }
+
+    .btn-login:hover {
+      transform: translateY(-3px);          /* floats up on hover */
+      box-shadow: 0 12px 30px rgba(255, 107, 107, 0.45);
+    }
+
+    /* When loading, button becomes grey and can't be clicked */
+    .btn-login:disabled {
+      background: #ccc;
+      box-shadow: none;
+      transform: none;
+      cursor: not-allowed;
+    }
+
+    /* =============================================
+       DIVIDER — "OR" line between login and register
+    ============================================= */
+    .divider {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 20px 0;
+      color: #ccc;
+      font-size: 0.85rem;
+    }
+
+    /* The horizontal lines on either side of "OR" */
+    .divider::before,
+    .divider::after {
+      content: '';
+      flex: 1;             /* stretches to fill available space */
+      height: 1px;
+      background: #eee;
+    }
+
+    /* =============================================
+       REGISTER BUTTON (secondary style)
+    ============================================= */
+    .btn-register-link {
+      display: block;
+      text-align: center;
+      background: #fff5f5;
+      color: #ff6b6b;
+      border: 2px solid #ffcdd2;
+      padding: 12px;
+      border-radius: 14px;
+      font-weight: 800;
+      text-decoration: none;
+      font-size: 0.95rem;
+      transition: all 0.2s;
+    }
+
+    .btn-register-link:hover {
+      background: #ff6b6b;
+      color: white;
+      border-color: #ff6b6b;
+    }
+
+    /* =============================================
+       MESSAGE BOX — success/error notifications
+    ============================================= */
+    .msg-box {
+      border-radius: 12px;
+      padding: 12px 16px;
+      margin-bottom: 18px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      display: none; /* hidden by default; JS shows it */
+    }
+
+    .msg-success {
+      background: #d1fae5;
+      color: #065f46;
+      border: 1.5px solid #6ee7b7;
+      display: block;
+    }
+
+    .msg-error {
+      background: #fee2e2;
+      color: #991b1b;
+      border: 1.5px solid #fca5a5;
+      display: block;
+    }
+
+    /* =============================================
+       FORGOT PASSWORD + BACK LINKS
+    ============================================= */
+    .forgot-link {
+      font-size: 0.85rem;
+      color: #ff6b6b;
+      text-decoration: none;
+      font-weight: 700;
+    }
+
+    .back-home {
+      text-align: center;
+      margin-top: 18px;
+      font-size: 0.9rem;
+    }
+
+    .back-home a { color: #ff6b6b; font-weight: 700; text-decoration: none; }
+    .back-home a:hover { text-decoration: underline; }
+
+    /* =============================================
+       DEMO ACCOUNT HINT (helps during development)
+    ============================================= */
+    .demo-hint {
+      background: #fffde7;
+      border: 1.5px dashed #feca57;
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-size: 0.82rem;
+      color: #7a6000;
+      margin-bottom: 18px;
+      text-align: center;
+    }
+  </style>
+  <link rel="stylesheet" href="shared-ui.css">
+  </head>
+<body>
+
+<!-- =============================================
+     LOGIN CARD
+============================================= -->
+<div class="login-card">
+
+  <!-- Bouncing pet emoji at the top -->
+  <span class="pet-icon">🐾</span>
+
+  <h2>Welcome Back!</h2>
+  <p class="subtitle">Login to manage your pet's care</p>
+
+  <!-- Message box: JS fills this with success or error text -->
+  <div id="msgBox" class="msg-box"></div>
+
+  <!-- =============================================
+       LOGIN FORM
+       onsubmit="loginUser(event)" → calls JS function
+       event.preventDefault() inside JS stops page refresh
+  ============================================= -->
+  <form id="loginForm" onsubmit="loginUser(event)">
+
+    <!-- Email Field -->
+    <div class="mb-3">
+      <label class="form-label">📧 Email Address</label>
+      <input
+        type="email"
+        class="form-control"
+        id="email"
+        placeholder="your@email.com"
+        required
+        autocomplete="email"       
+      >
+    </div>
+
+    <!-- Password Field with show/hide toggle -->
+    <div class="mb-2">
+      <div class="d-flex justify-content-between align-items-center">
+        <label class="form-label mb-0">🔒 Password</label>
+        <!-- Forgot password link -->
+        <a href="#" class="forgot-link" onclick="alert('Feature coming soon!')">Forgot password?</a>
+      </div>
+
+      <!-- Wrapper needed to position the eye button inside the input -->
+      <div class="password-wrapper mt-1">
+        <input
+          type="password"
+          class="form-control"
+          id="password"
+          placeholder="Enter your password"
+          required
+          autocomplete="current-password"
+          style="padding-right: 45px"  
+        >
+        <!-- Eye button: toggles between showing/hiding password -->
+        <button type="button" class="toggle-pass" onclick="togglePassword()" id="eyeBtn">👁️</button>
+      </div>
+    </div>
+
+    <!-- Remember Me checkbox -->
+    <div class="form-check mb-3 mt-2">
+      <input type="checkbox" class="form-check-input" id="rememberMe">
+      <label class="form-check-label" style="font-size:0.9rem;color:#666">Remember me</label>
+    </div>
+
+    <!-- Login Button -->
+    <button type="submit" class="btn-login" id="loginBtn">
+      Login to PawCare 🐾
+    </button>
+  </form>
+
+  <!-- Divider between login and register -->
+  <div class="divider">OR</div>
+
+  <!-- Link to registration page -->
+  <a href="register.html" class="btn-register-link">
+    Create New Account ✨
+  </a>
+
+  <!-- Back to home link -->
+  <div class="back-home">
+    <a href="index.html">← Back to Home</a>
+  </div>
+
+</div><!-- end login-card -->
+
+<!-- Bootstrap JS (needed for any Bootstrap components) -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+  // ============================================
+  // ON PAGE LOAD: Check if email was remembered
+  // If user ticked "Remember me" before, pre-fill
+  // the email field automatically
+  // ============================================
+  window.addEventListener('load', () => {
+    const savedEmail = localStorage.getItem('rememberedEmail');
+    if (savedEmail) {
+      document.getElementById('email').value = savedEmail;
+      document.getElementById('rememberMe').checked = true;
+    }
+  });
+
+  // ============================================
+  // Function: togglePassword
+  // Switches the password input between:
+  //   type="password"  → shows dots ●●●●
+  //   type="text"      → shows actual text
+  // ============================================
+  function togglePassword() {
+    const passInput = document.getElementById('password');
+    const eyeBtn    = document.getElementById('eyeBtn');
+
+    if (passInput.type === 'password') {
+      passInput.type = 'text';    // reveal the password
+      eyeBtn.textContent = '🙈'; // change icon to show it's visible
+    } else {
+      passInput.type = 'password'; // hide the password again
+      eyeBtn.textContent = '👁️';
+    }
+  }
+
+  // ============================================
+  // Function: showMessage
+  // Displays a green (success) or red (error) box
+  // above the form with a message
+  // ============================================
+  function showMessage(text, type) {
+    const box = document.getElementById('msgBox');
+    box.textContent = text;
+    box.className = `msg-box msg-${type}`; // applies msg-success or msg-error CSS
+  }
+
+  // ============================================
+  // Function: loginUser
+  // Main login function — runs when form is submitted
+  //
+  // FLOW:
+  //   1. Get email + password from form
+  //   2. Handle "Remember me" checkbox
+  //   3. Send POST request to Spring Boot at /api/users/login
+  //   4. If success → save user info → redirect to dashboard
+  //   5. If fail → show error message
+  // ============================================
+  async function loginUser(event) {
+    event.preventDefault(); // IMPORTANT: stops the page from refreshing on submit
+
+    // Hardcoded administrator credentials
+    const ADMIN_EMAIL = 'admin@petcare.com';
+    const ADMIN_PASS  = 'admin123';
+
+    // Get values the user typed into the form
+    const email    = document.getElementById('email').value.trim();
+    const password = document.getElementById('password').value;
+    const remember = document.getElementById('rememberMe').checked;
+
+    // if credentials match admin, bypass backend and mark as ADMIN
+    if (email.toLowerCase() === ADMIN_EMAIL && password === ADMIN_PASS) {
+      if (remember) localStorage.setItem('rememberedEmail', email);
+      localStorage.setItem('userId', '0');
+      localStorage.setItem('userName', 'Administrator');
+      localStorage.setItem('userEmail', ADMIN_EMAIL);
+      localStorage.setItem('userRole', 'ADMIN');
+      localStorage.setItem('isLoggedIn', 'true');
+      showMessage('🎉 Welcome, administrator! Redirecting...', 'success');
+      setTimeout(() => { window.location.href = 'admin-products.html'; }, 1500);
+      return;
+    }
+
+    // Handle "Remember Me" — saves email to localStorage if checked
+    if (remember) {
+      localStorage.setItem('rememberedEmail', email);   // save email
+    } else {
+      localStorage.removeItem('rememberedEmail');        // clear saved email
+    }
+
+    // Disable the login button while waiting for server response
+    // This prevents the user from clickin[pg multiple times
+    const btn = document.getElementById('loginBtn');
+    btn.textContent = 'Logging in... ⏳';
+    btn.disabled = true;
+
+    try {
+      // ──────────────────────────────────────────
+      // SEND REQUEST TO SPRING BOOT BACKEND
+      // URL: http://localhost:8080/api/users/login
+      // Method: POST
+      // Body: JSON with email and password
+      // ──────────────────────────────────────────
+      const response = await fetch('http://localhost:8080/api/users/login', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json' // tells server we're sending JSON
+        },
+        body: JSON.stringify({ email, password }) // converts { email: "...", password: "..." } to JSON string
+      });
+
+      const result = await response.json(); // parse the server's response
+
+      if (response.ok) {
+        // ── LOGIN SUCCESS ──
+        // Save user data to localStorage so other pages can access it
+        // Think of localStorage like a small notepad inside the browser
+        localStorage.setItem('userId',    result.id);
+        localStorage.setItem('userName',  result.name);
+        localStorage.setItem('userEmail', result.email);
+        localStorage.setItem('userRole',  result.role);
+        localStorage.setItem('isLoggedIn', 'true');
+
+        showMessage(`🎉 Welcome back, ${result.name}! Redirecting...`, 'success');
+
+        // Redirect based on user role:
+        // ADMIN → admin panel, USER → regular dashboard
+        setTimeout(() => {
+          if (result.role === 'ADMIN') {
+            window.location.href = 'admin-products.html';
+          } else {
+            window.location.href = 'dashboard.html';
+          }
+        }, 1500); // wait 1.5 seconds so user can read the success message
+
+      } else {
+        // ── LOGIN FAILED ── (wrong email or password)
+        showMessage('❌ ' + (result.message || 'Invalid email or password'), 'error');
+        btn.textContent = 'Login to PawCare 🐾';
+        btn.disabled = false;
+      }
+
+    } catch (error) {
+      // ── NETWORK ERROR ── (Spring Boot not running)
+      showMessage('⚠️ Cannot reach server. Is Spring Boot running on port 8080?', 'error');
+      btn.textContent = 'Login to PawCare 🐾';
+      btn.disabled = false;
+    }
+  }
+</script>
+
+  <script src="shared-ui.js"></script>
+</body>
+</html>

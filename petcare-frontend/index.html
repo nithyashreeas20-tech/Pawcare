@@ -1,0 +1,953 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PawCare 🐾 - Your Pet's Happy Place</title>
+
+  <!-- Bootstrap 5 CSS for responsive layout and components -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <!-- Bootstrap Icons -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css" rel="stylesheet">
+  <!-- Google Fonts: Fredoka One for headings, Nunito for body text -->
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+
+  <style>
+    /* =============================================
+       GLOBAL STYLES — applied to entire website
+    ============================================= */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Nunito', sans-serif; /* friendly rounded font */
+      background-color: #fef9f0;         /* warm cream background */
+      color: #333;
+    }
+
+    /* CSS Custom Variables — change these to retheme whole site */
+    :root {
+      --primary: #ff6b6b;      /* coral red — main brand color */
+      --secondary: #feca57;    /* sunny yellow */
+      --accent: #48dbfb;       /* sky blue */
+      --purple: #a29bfe;       /* soft purple */
+      --green: #55efc4;        /* mint green */
+      --dark: #2d3436;         /* near black for text */
+      --card-radius: 20px;     /* rounded corners on cards */
+    }
+
+    /* =============================================
+       NAVBAR — top navigation bar
+    ============================================= */
+    .navbar {
+      background: white;
+      box-shadow: 0 2px 20px rgba(0,0,0,0.08);
+      padding: 12px 0;
+      position: sticky;     /* stays at top when scrolling */
+      top: 0;
+      z-index: 1000;
+    }
+
+    .navbar-brand {
+      font-family: 'Fredoka One', cursive;
+      font-size: 1.8rem;
+      color: var(--primary) !important;
+      letter-spacing: 1px;
+    }
+
+    /* Style for each nav link */
+    .nav-link {
+      font-weight: 700;
+      color: #555 !important;
+      padding: 6px 14px !important;
+      border-radius: 20px;
+      transition: all 0.3s ease;  /* smooth color change on hover */
+      font-size: 0.95rem;
+    }
+
+    .nav-link:hover {
+      background: var(--primary);
+      color: white !important;
+    }
+
+    /* Login/Register buttons in navbar */
+    .btn-nav-login {
+      background: transparent;
+      border: 2px solid var(--primary);
+      color: var(--primary) !important;
+      border-radius: 25px;
+      padding: 6px 20px !important;
+      font-weight: 700;
+    }
+
+    .btn-nav-register {
+      background: var(--primary);
+      color: white !important;
+      border-radius: 25px;
+      padding: 6px 20px !important;
+      font-weight: 700;
+    }
+
+    .btn-nav-login:hover { background: var(--primary); color: white !important; }
+    .btn-nav-register:hover { background: #e55959; }
+
+    /* =============================================
+       HERO SECTION — large banner at top of page
+    ============================================= */
+    .hero {
+      background: linear-gradient(135deg, #fff5f5, #fffde7, #e8f4fd);
+      padding: 80px 0 60px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Floating paw prints decoration in background */
+    .hero::before {
+      content: "🐾 🐶 🐱 🐰 🐹 🦜 🐠 🐾";
+      position: absolute;
+      top: -20px;
+      left: 0;
+      right: 0;
+      font-size: 3rem;
+      opacity: 0.06;  /* very faint, just decorative */
+      letter-spacing: 40px;
+      white-space: nowrap;
+      animation: scrollPaws 20s linear infinite;  /* slowly scrolls across */
+    }
+
+    @keyframes scrollPaws {
+      from { transform: translateX(0); }
+      to { transform: translateX(-50%); }
+    }
+
+    .hero h1 {
+      font-family: 'Fredoka One', cursive;
+      font-size: 3.5rem;
+      color: var(--dark);
+      line-height: 1.2;
+    }
+
+    .hero h1 span {
+      color: var(--primary);     /* highlight "PawCare" in red */
+    }
+
+    .hero p {
+      font-size: 1.15rem;
+      color: #666;
+      margin: 15px 0 30px;
+    }
+
+    .btn-hero-primary {
+      background: var(--primary);
+      color: white;
+      border: none;
+      padding: 14px 35px;
+      border-radius: 30px;
+      font-size: 1.1rem;
+      font-weight: 800;
+      font-family: 'Nunito', sans-serif;
+      text-decoration: none;
+      display: inline-block;
+      transition: transform 0.2s, box-shadow 0.2s;
+      box-shadow: 0 6px 20px rgba(255,107,107,0.4);
+    }
+
+    .btn-hero-primary:hover {
+      transform: translateY(-3px);  /* lifts up on hover */
+      box-shadow: 0 10px 30px rgba(255,107,107,0.5);
+      color: white;
+    }
+
+    .btn-hero-secondary {
+      background: white;
+      color: var(--primary);
+      border: 2px solid var(--primary);
+      padding: 12px 30px;
+      border-radius: 30px;
+      font-size: 1.1rem;
+      font-weight: 800;
+      font-family: 'Nunito', sans-serif;
+      text-decoration: none;
+      display: inline-block;
+      margin-left: 15px;
+      transition: all 0.2s;
+    }
+
+    .btn-hero-secondary:hover {
+      background: var(--primary);
+      color: white;
+    }
+
+    /* Large emoji pet displayed on the right of hero */
+    .hero-pet-display {
+      font-size: 8rem;
+      text-align: center;
+      animation: bounce 2s ease-in-out infinite;  /* gentle up-down bounce */
+    }
+
+    @keyframes bounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-15px); }
+    }
+
+    /* Small floating pet icons around the hero area */
+    .floating-pets {
+      position: absolute;
+      font-size: 2.5rem;
+      opacity: 0.4;
+      animation: floatAround 4s ease-in-out infinite;
+    }
+
+    @keyframes floatAround {
+      0%, 100% { transform: translateY(0) rotate(0deg); }
+      50% { transform: translateY(-20px) rotate(10deg); }
+    }
+
+    /* =============================================
+       SERVICES CAROUSEL — shows different services
+    ============================================= */
+    .section-title {
+      font-family: 'Fredoka One', cursive;
+      font-size: 2.5rem;
+      color: var(--dark);
+      text-align: center;
+      margin-bottom: 10px;
+    }
+
+    .section-subtitle {
+      text-align: center;
+      color: #888;
+      font-size: 1.05rem;
+      margin-bottom: 40px;
+    }
+
+    /* =============================================
+       SERVICE CARDS — grid of services
+    ============================================= */
+    .service-card {
+      background: white;
+      border-radius: var(--card-radius);
+      padding: 30px 20px;
+      text-align: center;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.07);
+      transition: transform 0.3s, box-shadow 0.3s;
+      cursor: pointer;
+      border: 2px solid transparent;  /* invisible border, shows on hover */
+      text-decoration: none;
+      color: inherit;
+      display: block;
+    }
+
+    .service-card:hover {
+      transform: translateY(-8px);           /* card lifts up */
+      box-shadow: 0 15px 40px rgba(0,0,0,0.12);
+      border-color: var(--primary);
+      color: inherit;
+    }
+
+    .service-icon {
+      font-size: 3.5rem;
+      margin-bottom: 15px;
+      display: block;
+    }
+
+    .service-card h5 {
+      font-family: 'Fredoka One', cursive;
+      font-size: 1.2rem;
+      color: var(--dark);
+      margin-bottom: 8px;
+    }
+
+    .service-card p {
+      font-size: 0.9rem;
+      color: #888;
+    }
+
+    /* Colored top border for each service card type */
+    .card-vet     { border-top: 4px solid var(--primary); }
+    .card-groom   { border-top: 4px solid var(--secondary); }
+    .card-board   { border-top: 4px solid var(--accent); }
+    .card-shop    { border-top: 4px solid var(--purple); }
+    .card-adopt   { border-top: 4px solid var(--green); }
+    .card-vacc    { border-top: 4px solid #fd79a8; }
+
+    /* =============================================
+       CAROUSEL SECTION — Bootstrap carousel
+    ============================================= */
+    .carousel-section { padding: 60px 0; background: #fff; }
+
+    .carousel-inner img {
+      height: 400px;
+      object-fit: cover;
+      border-radius: 20px;
+    }
+
+    /* Custom carousel slide with emoji instead of image */
+    .carousel-slide {
+      background: linear-gradient(135deg, #fff5f5, #ffe8f5);
+      height: 350px;
+      border-radius: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 40px;
+    }
+
+    .carousel-slide h3 {
+      font-family: 'Fredoka One', cursive;
+      font-size: 2rem;
+      color: var(--primary);
+    }
+
+    .carousel-slide.slide2 { background: linear-gradient(135deg, #fffde7, #fff3cd); }
+    .carousel-slide.slide2 h3 { color: #e67e22; }
+    .carousel-slide.slide3 { background: linear-gradient(135deg, #e8f8ff, #d6eaf8); }
+    .carousel-slide.slide3 h3 { color: #2980b9; }
+
+    /* =============================================
+       HOW IT WORKS — step by step section
+    ============================================= */
+    .how-section { padding: 60px 0; background: #fef9f0; }
+
+    .step-card {
+      background: white;
+      border-radius: 20px;
+      padding: 30px 20px;
+      text-align: center;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.06);
+    }
+
+    .step-number {
+      width: 55px;
+      height: 55px;
+      background: var(--primary);
+      color: white;
+      font-family: 'Fredoka One', cursive;
+      font-size: 1.5rem;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 15px;
+    }
+
+    /* =============================================
+       QUICK ACCESS BUTTONS — all 17 form links
+    ============================================= */
+    .quick-access { padding: 60px 0; background: white; }
+
+    .quick-btn {
+      display: block;
+      background: linear-gradient(135deg, #fff5f5, #ffe8f5);
+      border: 2px solid #ffcdd2;
+      border-radius: 15px;
+      padding: 15px;
+      text-align: center;
+      text-decoration: none;
+      color: var(--dark);
+      font-weight: 700;
+      font-size: 0.9rem;
+      transition: all 0.3s;
+      height: 100%;
+    }
+
+    .quick-btn:hover {
+      background: var(--primary);
+      color: white;
+      border-color: var(--primary);
+      transform: translateY(-4px);
+      box-shadow: 0 8px 20px rgba(255,107,107,0.3);
+    }
+
+    .quick-btn span { display: block; font-size: 1.8rem; margin-bottom: 5px; }
+
+    /* =============================================
+       STATS SECTION — numbers showing achievements
+    ============================================= */
+    .stats-section {
+      background: linear-gradient(135deg, var(--primary), #ff9ff3);
+      padding: 50px 0;
+      color: white;
+      text-align: center;
+    }
+
+    .stat-number {
+      font-family: 'Fredoka One', cursive;
+      font-size: 3rem;
+    }
+
+    .stat-label { font-size: 1rem; opacity: 0.9; }
+
+    /* =============================================
+       FOOTER — bottom of page
+    ============================================= */
+    footer {
+      background: var(--dark);
+      color: #aaa;
+      padding: 50px 0 20px;
+    }
+
+    footer h5 {
+      font-family: 'Fredoka One', cursive;
+      color: white;
+      margin-bottom: 15px;
+      font-size: 1.2rem;
+    }
+
+    footer a { color: #aaa; text-decoration: none; display: block; margin-bottom: 8px; font-size: 0.95rem; }
+    footer a:hover { color: var(--secondary); }
+
+    .footer-bottom {
+      border-top: 1px solid #444;
+      margin-top: 30px;
+      padding-top: 20px;
+      text-align: center;
+      font-size: 0.9rem;
+    }
+
+    /* =============================================
+       ALERT / FLASH MESSAGE — shows login status
+    ============================================= */
+    .flash-msg {
+      position: fixed;
+      top: 80px;
+      right: 20px;
+      z-index: 9999;
+      border-radius: 12px;
+      padding: 12px 20px;
+      font-weight: 700;
+      display: none;   /* hidden by default, shown by JavaScript */
+    }
+
+
+    /* =============================================
+       USER NOTIFICATION POPUPS
+    ============================================= */
+    .notification-stack {
+      position: fixed;
+      top: 90px;
+      right: 20px;
+      z-index: 10000;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      width: min(360px, calc(100vw - 40px));
+    }
+
+    .notify-card {
+      background: white;
+      border-left: 5px solid var(--primary);
+      border-radius: 16px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.14);
+      padding: 14px 16px;
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+      animation: slideNotify 0.35s ease-out;
+    }
+
+    .notify-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: #fff5f5;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.3rem;
+      flex-shrink: 0;
+    }
+
+    .notify-body { flex: 1; }
+    .notify-title { font-weight: 800; color: var(--dark); font-size: 0.95rem; margin-bottom: 3px; }
+    .notify-text { color: #666; font-size: 0.84rem; line-height: 1.35; }
+    .notify-close {
+      border: none;
+      background: transparent;
+      color: #aaa;
+      font-size: 1.1rem;
+      cursor: pointer;
+      line-height: 1;
+      padding: 2px;
+    }
+    .notify-close:hover { color: var(--primary); }
+
+    @keyframes slideNotify {
+      from { opacity: 0; transform: translateX(40px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+
+    /* =============================================
+       RESPONSIVE TWEAKS — for mobile screens
+    ============================================= */
+    @media (max-width: 768px) {
+      .hero h1 { font-size: 2.2rem; }
+      .hero-pet-display { font-size: 5rem; }
+      .btn-hero-secondary { margin-left: 0; margin-top: 10px; }
+    }
+  </style>
+  <link rel="stylesheet" href="shared-ui.css">
+  </head>
+<body>
+
+<!-- ============================================
+     NAVBAR — sticky top navigation
+============================================ -->
+<nav class="navbar navbar-expand-lg">
+  <div class="container">
+    <!-- Brand/Logo — clicking takes you to home page -->
+    <a class="navbar-brand" href="index.html">🐾 PawCare</a>
+
+    <!-- Hamburger menu button for mobile -->
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navMenu">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+
+    <!-- Navigation links — each href goes to a different HTML page -->
+    <div class="collapse navbar-collapse" id="navMenu">
+      <ul class="navbar-nav mx-auto">
+        <li class="nav-item"><a class="nav-link" href="index.html">🏠 Home</a></li>
+        <!-- Dropdown for Services -->
+        <li class="nav-item dropdown">
+          <a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown">🩺 Services</a>
+          <ul class="dropdown-menu">
+            <li><a class="dropdown-item" href="book-appointment.html">🩺 Book Vet Appointment</a></li>
+            <li><a class="dropdown-item" href="grooming.html">✂️ Grooming</a></li>
+            <li><a class="dropdown-item" href="boarding.html">🏡 Pet Boarding</a></li>
+            <li><a class="dropdown-item" href="vaccination.html">💉 Vaccination</a></li>
+          </ul>
+        </li>
+        <li class="nav-item"><a class="nav-link" href="shop.html">🛍️ Shop</a></li>
+        <li class="nav-item"><a class="nav-link" href="adoption.html">❤️ Adopt</a></li>
+        <li class="nav-item"><a class="nav-link" href="feedback.html">⭐ Reviews</a></li>
+      </ul>
+      <!-- Login and Register buttons -->
+      <div class="d-flex gap-2">
+        <a href="login.html" class="nav-link btn-nav-login">Login</a>
+        <a href="register.html" class="nav-link btn-nav-register">Register 🐾</a>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<!-- Flash message for login status (shown by JavaScript) -->
+<div id="flashMsg" class="flash-msg alert"></div>
+
+<!-- Side notification popups for admin approvals -->
+<div id="notificationStack" class="notification-stack"></div>
+
+
+<!-- ============================================
+     HERO SECTION — main banner
+============================================ -->
+<section class="hero">
+  <!-- Floating decorative pets -->
+  <div class="floating-pets" style="top:15%;left:5%;animation-delay:0s">🐶</div>
+  <div class="floating-pets" style="top:60%;left:3%;animation-delay:1s">🐱</div>
+  <div class="floating-pets" style="top:20%;right:5%;animation-delay:0.5s">🐰</div>
+  <div class="floating-pets" style="top:70%;right:7%;animation-delay:1.5s">🐹</div>
+
+  <div class="container">
+    <div class="row align-items-center">
+      <!-- Left side: text content -->
+      <div class="col-lg-6">
+        <h1>Your Pet Deserves<br>The Best at <span>PawCare!</span> 🐾</h1>
+        <p>Complete pet care management — vet appointments, grooming, boarding, vaccination, shop & more. All in one place!</p>
+        <div class="d-flex flex-wrap gap-2">
+          <!-- Main CTA button — goes to registration -->
+          <a href="register.html" class="btn-hero-primary">Get Started Free 🐾</a>
+          <a href="#services" class="btn-hero-secondary">Explore Services</a>
+        </div>
+        <!-- Small trust badges below buttons -->
+        <div class="mt-4 d-flex gap-3 flex-wrap">
+          <span style="font-size:0.9rem;color:#888">✅ 500+ Happy Pets</span>
+          <span style="font-size:0.9rem;color:#888">✅ 20+ Expert Vets</span>
+          <span style="font-size:0.9rem;color:#888">✅ 24/7 Support</span>
+        </div>
+      </div>
+      <!-- Right side: bouncing pet emojis -->
+      <div class="col-lg-6 mt-4 mt-lg-0">
+        <div class="hero-pet-display" id="petDisplay">🐶</div>
+        <div style="text-align:center;margin-top:10px">
+          <!-- Clicking these changes the big pet emoji above -->
+          <button class="btn btn-sm btn-outline-secondary m-1" onclick="changePet('🐶')">Dog</button>
+          <button class="btn btn-sm btn-outline-secondary m-1" onclick="changePet('🐱')">Cat</button>
+          <button class="btn btn-sm btn-outline-secondary m-1" onclick="changePet('🐰')">Rabbit</button>
+          <button class="btn btn-sm btn-outline-secondary m-1" onclick="changePet('🦜')">Bird</button>
+          <button class="btn btn-sm btn-outline-secondary m-1" onclick="changePet('🐠')">Fish</button>
+          <button class="btn btn-sm btn-outline-secondary m-1" onclick="changePet('🐹')">Hamster</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================
+     STATS BAR — show numbers
+============================================ -->
+<section class="stats-section">
+  <div class="container">
+    <div class="row text-center g-4">
+      <div class="col-6 col-md-3">
+        <div class="stat-number">500+</div>
+        <div class="stat-label">🐾 Happy Pets</div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="stat-number">20+</div>
+        <div class="stat-label">🩺 Expert Vets</div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="stat-number">1200+</div>
+        <div class="stat-label">📅 Appointments Done</div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="stat-number">4.9⭐</div>
+        <div class="stat-label">Average Rating</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================
+     SERVICES SECTION — cards for each service
+============================================ -->
+<section class="py-5" id="services" style="background:#fef9f0">
+  <div class="container">
+    <h2 class="section-title">Our Services 🐾</h2>
+    <p class="section-subtitle">Everything your pet needs, all in one happy place</p>
+
+    <div class="row g-4">
+      <!-- Each card links to a different page -->
+      <div class="col-6 col-md-4 col-lg-2">
+        <a href="book-appointment.html" class="service-card card-vet">
+          <span class="service-icon">🩺</span>
+          <h5>Vet Visit</h5>
+          <p>Book appointments</p>
+        </a>
+      </div>
+      <div class="col-6 col-md-4 col-lg-2">
+        <a href="grooming.html" class="service-card card-groom">
+          <span class="service-icon">✂️</span>
+          <h5>Grooming</h5>
+          <p>Bath & styling</p>
+        </a>
+      </div>
+      <div class="col-6 col-md-4 col-lg-2">
+        <a href="boarding.html" class="service-card card-board">
+          <span class="service-icon">🏡</span>
+          <h5>Boarding</h5>
+          <p>Safe stay care</p>
+        </a>
+      </div>
+      <div class="col-6 col-md-4 col-lg-2">
+        <a href="shop.html" class="service-card card-shop">
+          <span class="service-icon">🛍️</span>
+          <h5>Pet Shop</h5>
+          <p>Food & toys</p>
+        </a>
+      </div>
+      <div class="col-6 col-md-4 col-lg-2">
+        <a href="adoption.html" class="service-card card-adopt">
+          <span class="service-icon">❤️</span>
+          <h5>Adopt</h5>
+          <p>Give love</p>
+        </a>
+      </div>
+      <div class="col-6 col-md-4 col-lg-2">
+        <a href="vaccination.html" class="service-card card-vacc">
+          <span class="service-icon">💉</span>
+          <h5>Vaccination</h5>
+          <p>Stay protected</p>
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================
+     BOOTSTRAP CAROUSEL — sliding banner
+============================================ -->
+<section class="carousel-section">
+  <div class="container">
+    <h2 class="section-title">Why PawCare? 💕</h2>
+    <p class="section-subtitle">Here's what makes us special</p>
+
+    <!-- Bootstrap Carousel: data-bs-ride="carousel" makes it auto-slide -->
+    <div id="petCarousel" class="carousel slide" data-bs-ride="carousel" data-bs-interval="3000">
+      
+      <!-- Dots indicator at bottom -->
+      <div class="carousel-indicators">
+        <button type="button" data-bs-target="#petCarousel" data-bs-slide-to="0" class="active"></button>
+        <button type="button" data-bs-target="#petCarousel" data-bs-slide-to="1"></button>
+        <button type="button" data-bs-target="#petCarousel" data-bs-slide-to="2"></button>
+      </div>
+
+      <!-- Slides -->
+      <div class="carousel-inner">
+        <!-- Slide 1 -->
+        <div class="carousel-item active">
+          <div class="carousel-slide">
+            <div>
+              <div style="font-size:5rem;margin-bottom:15px">🐶💕🩺</div>
+              <h3>Expert Veterinary Care</h3>
+              <p style="color:#666;font-size:1.1rem;margin-top:10px">Our certified vets care for your pet like family. Book online in seconds!</p>
+              <a href="book-appointment.html" class="btn-hero-primary mt-3" style="font-size:0.95rem;padding:10px 25px">Book Appointment →</a>
+            </div>
+          </div>
+        </div>
+
+        <!-- Slide 2 -->
+        <div class="carousel-item">
+          <div class="carousel-slide slide2">
+            <div>
+              <div style="font-size:5rem;margin-bottom:15px">✂️🐱🛁</div>
+              <h3>Premium Grooming Services</h3>
+              <p style="color:#666;font-size:1.1rem;margin-top:10px">Bath, haircut, nail trim — your pet will look & feel fabulous!</p>
+              <a href="grooming.html" class="btn-hero-primary mt-3" style="font-size:0.95rem;padding:10px 25px;background:#e67e22;box-shadow:0 6px 20px rgba(230,126,34,0.4)">Book Grooming →</a>
+            </div>
+          </div>
+        </div>
+
+        <!-- Slide 3 -->
+        <div class="carousel-item">
+          <div class="carousel-slide slide3">
+            <div>
+              <div style="font-size:5rem;margin-bottom:15px">🏡🐰💤</div>
+              <h3>Safe & Cozy Pet Boarding</h3>
+              <p style="color:#666;font-size:1.1rem;margin-top:10px">Travel worry-free! Your pet stays in our loving care facility.</p>
+              <a href="boarding.html" class="btn-hero-primary mt-3" style="font-size:0.95rem;padding:10px 25px;background:#2980b9;box-shadow:0 6px 20px rgba(41,128,185,0.4)">Book Boarding →</a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Previous/Next arrows -->
+      <button class="carousel-control-prev" type="button" data-bs-target="#petCarousel" data-bs-slide="prev">
+        <span class="carousel-control-prev-icon" style="filter:invert(1)"></span>
+      </button>
+      <button class="carousel-control-next" type="button" data-bs-target="#petCarousel" data-bs-slide="next">
+        <span class="carousel-control-next-icon" style="filter:invert(1)"></span>
+      </button>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================
+     QUICK ACCESS — all 17 form buttons
+============================================ -->
+<section class="quick-access">
+  <div class="container">
+    <h2 class="section-title">Quick Access 🚀</h2>
+    <p class="section-subtitle">Jump directly to any feature</p>
+
+    <!-- Quick Access buttons - organized by login requirement -->
+    <div class="row g-3">
+      <div class="col-6 col-md-4 col-lg-2">
+        <a href="register.html" class="quick-btn"><span>📝</span>Register</a>
+      </div>
+      <div class="col-6 col-md-4 col-lg-2">
+        <a href="login.html" class="quick-btn"><span>🔐</span>Login</a>
+      </div>
+      <div class="col-6 col-md-4 col-lg-2">
+        <a href="javascript:void(0)" onclick="checkLoginAndRedirect('book-appointment.html')" class="quick-btn"><span>🩺</span>Book Vet</a>
+      </div>
+      <div class="col-6 col-md-4 col-lg-2">
+        <a href="javascript:void(0)" onclick="checkLoginAndRedirect('medical-history.html')" class="quick-btn"><span>📋</span>Med History</a>
+      </div>
+      <div class="col-6 col-md-4 col-lg-2">
+        <a href="javascript:void(0)" onclick="checkLoginAndRedirect('prescription.html')" class="quick-btn"><span>💊</span>Prescription</a>
+      </div>
+      <div class="col-6 col-md-4 col-lg-2">
+        <a href="javascript:void(0)" onclick="checkLoginAndRedirect('vaccination.html')" class="quick-btn"><span>💉</span>Vaccination</a>
+      </div>
+      <div class="col-6 col-md-4 col-lg-2">
+        <a href="javascript:void(0)" onclick="checkLoginAndRedirect('grooming.html')" class="quick-btn"><span>✂️</span>Grooming</a>
+      </div>
+      <div class="col-6 col-md-4 col-lg-2">
+        <a href="javascript:void(0)" onclick="checkLoginAndRedirect('boarding.html')" class="quick-btn"><span>🏡</span>Boarding</a>
+      </div>
+      <div class="col-6 col-md-4 col-lg-2">
+        <a href="adoption.html" class="quick-btn"><span>❤️</span>Adopt</a>
+      </div>
+      <div class="col-6 col-md-4 col-lg-2">
+        <a href="shop.html" class="quick-btn"><span>🛍️</span>Pet Shop</a>
+      </div>
+      <div class="col-6 col-md-4 col-lg-2">
+        <a href="javascript:void(0)" onclick="checkLoginAndRedirect('bill.html')" class="quick-btn"><span>🧾</span>Bill</a>
+      </div>
+      <div class="col-6 col-md-4 col-lg-2">
+        <a href="feedback.html" class="quick-btn"><span>⭐</span>Feedback</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================
+     HOW IT WORKS — 4 steps
+============================================ -->
+<section class="how-section">
+  <div class="container">
+    <h2 class="section-title">How It Works 🐾</h2>
+    <p class="section-subtitle">4 simple steps to get started</p>
+
+    <div class="row g-4">
+      <div class="col-md-3">
+        <div class="step-card">
+          <div class="step-number">1</div>
+          <div style="font-size:2.5rem;margin:10px 0">📝</div>
+          <h6 style="font-weight:800">Create Account</h6>
+          <p style="font-size:0.9rem;color:#888">Sign up with email in under 1 minute</p>
+        </div>
+      </div>
+      <div class="col-md-3">
+        <div class="step-card">
+          <div class="step-number" style="background:var(--secondary);color:#333">2</div>
+          <div style="font-size:2.5rem;margin:10px 0">🐾</div>
+          <h6 style="font-weight:800">Add Your Pet</h6>
+          <p style="font-size:0.9rem;color:#888">Register your pet's details and profile</p>
+        </div>
+      </div>
+      <div class="col-md-3">
+        <div class="step-card">
+          <div class="step-number" style="background:var(--accent)">3</div>
+          <div style="font-size:2.5rem;margin:10px 0">🩺</div>
+          <h6 style="font-weight:800">Book Services</h6>
+          <p style="font-size:0.9rem;color:#888">Schedule vet, grooming, boarding & more</p>
+        </div>
+      </div>
+      <div class="col-md-3">
+        <div class="step-card">
+          <div class="step-number" style="background:var(--purple)">4</div>
+          <div style="font-size:2.5rem;margin:10px 0">💕</div>
+          <h6 style="font-weight:800">Happy Pet!</h6>
+          <p style="font-size:0.9rem;color:#888">Your pet gets the best care always</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================
+     FOOTER — links, contact info
+============================================ -->
+<footer>
+  <div class="container">
+    <div class="row g-4">
+      <!-- About column -->
+      <div class="col-md-4">
+        <h5>🐾 PawCare</h5>
+        <p style="font-size:0.9rem">Your pet's complete health & happiness management system. We care because your pet deserves the best!</p>
+      </div>
+      <!-- Services links -->
+      <div class="col-md-2">
+        <h5>Services</h5>
+        <a href="book-appointment.html">🩺 Vet Care</a>
+        <a href="grooming.html">✂️ Grooming</a>
+        <a href="boarding.html">🏡 Boarding</a>
+        <a href="vaccination.html">💉 Vaccination</a>
+      </div>
+      <!-- Quick links -->
+      <div class="col-md-2">
+        <h5>Quick Links</h5>
+        <a href="shop.html">🛍️ Pet Shop</a>
+        <a href="adoption.html">❤️ Adoption</a>
+        <a href="dashboard.html">📊 Dashboard</a>
+        <a href="feedback.html">⭐ Reviews</a>
+      </div>
+      <!-- Contact info -->
+      <div class="col-md-4">
+        <h5>Contact Us</h5>
+        <p style="font-size:0.9rem">📧 care@pawcare.com</p>
+        <p style="font-size:0.9rem">📞 +91 98765 43210</p>
+        <p style="font-size:0.9rem">🕐 Mon-Sat: 9AM - 8PM</p>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>© 2024 PawCare 🐾 | Made with ❤️ for pets everywhere</p>
+    </div>
+  </div>
+</footer>
+
+<!-- ============================================
+     JAVASCRIPT SECTION
+     All interactive functionality is here
+============================================ -->
+
+<!-- Bootstrap JS — needed for carousel, dropdowns, navbar toggle -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+  // ============================================
+  // Function: changePet
+  // Changes the big bouncing emoji in the hero
+  // Called when user clicks pet type buttons
+  // ============================================
+  function changePet(emoji) {
+    document.getElementById('petDisplay').textContent = emoji;
+  }
+
+  // ============================================
+  // Function: showFlash
+  // Shows a temporary message at top-right
+  // type = 'success' (green) or 'danger' (red)
+  // ============================================
+  function showFlash(message, type) {
+    const flash = document.getElementById('flashMsg');
+    flash.textContent = message;
+    flash.className = `flash-msg alert alert-${type}`;
+    flash.style.display = 'block';
+    
+    // Automatically hide after 3 seconds
+    setTimeout(() => { flash.style.display = 'none'; }, 3000);
+  }
+
+  // ============================================
+  // Auto-rotate hero pet every 3 seconds
+  // Shows different animals automatically
+  // ============================================
+  const pets = ['🐶', '🐱', '🐰', '🦜', '🐠', '🐹'];
+  let currentPet = 0;
+  
+  setInterval(() => {
+    currentPet = (currentPet + 1) % pets.length;   // loops back to 0 after last pet
+    changePet(pets[currentPet]);
+  }, 3000);
+
+  // ============================================
+  // Check if user is already logged in
+  // Shows welcome message if they are
+  // (Uses localStorage to store login state)
+  // ============================================
+  // window.addEventListener('load', () => {
+  //   const userName = localStorage.getItem('userName');  // get stored name
+  //   if (userName) {
+  //     // User is logged in — show welcome message
+  //     showFlash(`Welcome back, ${userName}! 🐾`, 'success');
+  //   }
+  // });
+
+  // ============================================
+  // Login check for protected pages
+  // Redirects to login if not authenticated
+  // ============================================
+  function checkLoginAndRedirect(page) {
+    const userId = localStorage.getItem('userId');
+    const userEmail = localStorage.getItem('userEmail');
+    
+    if (!userId || !userEmail) {
+      // User is not logged in, redirect to login page
+      window.location.href = 'login.html';
+    } else {
+      // User is logged in, redirect to the requested page
+      window.location.href = page;
+    }
+  }
+</script>
+
+  <script src="shared-ui.js"></script>
+</body>
+</html>

@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Register - PawCare 🐾</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+
+  <style>
+    /* =============================================
+       REGISTRATION PAGE STYLES
+    ============================================= */
+    * { margin:0; padding:0; box-sizing:border-box; }
+    
+    body {
+      font-family: 'Nunito', sans-serif;
+      /* Two-column background: left pink, right white */
+      background: linear-gradient(to right, #fff5f5 50%, #fef9f0 50%);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+    }
+
+    .register-container {
+      max-width: 950px;
+      margin: 30px auto;
+      background: white;
+      border-radius: 25px;
+      overflow: hidden;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.12);
+      display: flex;
+    }
+
+    /* Left decorative panel */
+    .left-panel {
+      background: linear-gradient(135deg, #ff6b6b, #feca57, #ff9ff3);
+      background-size: 200% 200%;
+      animation: gradPan 5s ease infinite;
+      width: 40%;
+      padding: 50px 30px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      color: white;
+    }
+
+    @keyframes gradPan {
+      0%{background-position:0% 50%} 50%{background-position:100% 50%} 100%{background-position:0% 50%}
+    }
+
+    .left-panel h2 {
+      font-family: 'Fredoka One', cursive;
+      font-size: 2rem;
+      margin-top: 20px;
+    }
+
+    .left-panel p { opacity: 0.9; margin-top: 10px; }
+
+    .pet-animation {
+      font-size: 5rem;
+      animation: bounce 2s ease-in-out infinite;
+    }
+
+    @keyframes bounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-15px); }
+    }
+
+    /* Right form panel */
+    .right-panel {
+      width: 60%;
+      padding: 50px 40px;
+    }
+
+    .right-panel h3 {
+      font-family: 'Fredoka One', cursive;
+      font-size: 1.8rem;
+      color: #333;
+      margin-bottom: 5px;
+    }
+
+    .right-panel .subtitle { color: #888; margin-bottom: 25px; }
+
+    /* Form input styles */
+    .form-control {
+      border: 2px solid #f0f0f0;
+      border-radius: 12px;
+      padding: 12px 15px;
+      font-family: 'Nunito', sans-serif;
+      font-size: 0.95rem;
+      transition: border-color 0.3s;
+    }
+
+    .form-control:focus {
+      border-color: #ff6b6b;  /* pink border when clicked */
+      box-shadow: 0 0 0 3px rgba(255,107,107,0.15);
+    }
+
+    /* Input group styling for phone country code */
+    .input-group {
+      display: flex;
+      gap: 0;
+    }
+
+    .input-group .form-control {
+      flex: 1;
+      border-radius: 0 12px 12px 0;
+      border-left: none;
+    }
+
+    .input-group #countryCode {
+      border-radius: 12px 0 0 12px;
+      max-width: 110px;
+      cursor: pointer;
+      font-weight: 600;
+      background-color: #f8f9fa;
+    }
+
+    .input-group #countryCode:focus {
+      border-color: #ff6b6b;
+      box-shadow: 0 0 0 3px rgba(255,107,107,0.15);
+    }
+
+    .form-label {
+      font-weight: 700;
+      color: #555;
+      margin-bottom: 5px;
+      font-size: 0.9rem;
+    }
+
+    /* Submit button */
+    .btn-register {
+      background: linear-gradient(135deg, #ff6b6b, #ff9ff3);
+      color: white;
+      border: none;
+      padding: 14px;
+      border-radius: 12px;
+      font-family: 'Nunito', sans-serif;
+      font-size: 1rem;
+      font-weight: 800;
+      width: 100%;
+      cursor: pointer;
+      transition: transform 0.2s, box-shadow 0.2s;
+      box-shadow: 0 6px 20px rgba(255,107,107,0.3);
+    }
+
+    .btn-register:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 30px rgba(255,107,107,0.4);
+    }
+
+    /* Loading spinner (shown while API call is in progress) */
+    .btn-register.loading {
+      opacity: 0.7;
+      cursor: not-allowed;
+    }
+
+    /* Error and success messages */
+    .msg-box {
+      border-radius: 10px;
+      padding: 12px 15px;
+      margin-bottom: 15px;
+      font-weight: 700;
+      display: none;  /* hidden until needed */
+    }
+
+    .msg-success { background: #d1fae5; color: #065f46; display: block; }
+    .msg-error   { background: #fee2e2; color: #991b1b; display: block; }
+
+    /* Back to home link */
+    .back-link {
+      color: #ff6b6b;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 0.9rem;
+    }
+
+    /* Responsive: stack panels on mobile */
+    @media (max-width: 768px) {
+      .register-container { flex-direction: column; margin: 15px; }
+      .left-panel, .right-panel { width: 100%; padding: 30px 20px; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <div class="register-container">
+    
+    <!-- LEFT PANEL: Decorative with emoji pet -->
+    <div class="left-panel">
+      <div class="pet-animation">🐾</div>
+      <h2>Join PawCare!</h2>
+      <p>Create your account and give your pet the best care possible</p>
+      <div style="margin-top:25px;font-size:2rem">🐶 🐱 🐰 🦜</div>
+    </div>
+
+    <!-- RIGHT PANEL: Registration Form -->
+    <div class="right-panel">
+      <a href="index.html" class="back-link">← Back to Home</a>
+      <h3 class="mt-3">Create Account 📝</h3>
+      <p class="subtitle">Already have an account? <a href="login.html" style="color:#ff6b6b;font-weight:700">Login here</a></p>
+
+      <!-- Message box: shows success/error after form submit -->
+      <div id="msgBox" class="msg-box"></div>
+
+      <!-- Registration Form -->
+      <!-- onsubmit="registerUser(event)" calls our JS function and prevents page refresh -->
+      <form id="registerForm" onsubmit="registerUser(event)">
+        
+        <!-- Name and Phone on same row -->
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label class="form-label">Full Name *</label>
+            <!-- id="name" is used by JavaScript to get this value -->
+            <input type="text" class="form-control" id="name" placeholder="Your full name" required>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Phone Number *</label>
+            <div class="input-group">
+              <select class="form-control" id="countryCode" style="max-width: 100px;">
+                <option value="+1">+1 (US)</option>
+                <option value="+91" selected>+91 (IN)</option>
+                <option value="+44">+44 (UK)</option>
+                <option value="+61">+61 (AU)</option>
+                <option value="+86">+86 (CN)</option>
+                <option value="+81">+81 (JP)</option>
+              </select>
+              <input type="tel" class="form-control" id="phone" placeholder="10-digit phone" maxlength="10" oninput="this.value = this.value.replace(/[^0-9]/g, '');" required>
+            </div>
+            <small id="phoneHint" style="font-size:0.8rem; display: block; margin-top: 5px;"></small>
+          </div>
+        </div>
+
+        <div class="mt-3">
+          <label class="form-label">Email Address *</label>
+          <input type="email" class="form-control" id="email" placeholder="your@gmail.com" required>
+        </div>
+
+        <!-- Password row -->
+        <div class="row g-3 mt-1">
+          <div class="col-md-6">
+            <label class="form-label">Password *</label>
+            <input type="password" class="form-control" id="password" placeholder="Min 6 characters" required minlength="6">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Confirm Password *</label>
+            <!-- oninput="checkMatch()" runs every time user types -->
+            <input type="password" class="form-control" id="confirmPassword" placeholder="Re-enter password" required oninput="checkMatch()">
+            <!-- Small hint text below confirm field -->
+            <small id="matchHint" style="font-size:0.8rem"></small>
+          </div>
+        </div>
+
+        <!-- Account type is fixed to USER for all signups -->
+        <input type="hidden" id="role" value="USER">
+        <!-- Administrators must login with hardcoded credentials; they cannot register here -->
+
+        <!-- Terms checkbox -->
+        <div class="mt-3 form-check">
+          <input type="checkbox" class="form-check-input" id="terms" required>
+          <label class="form-check-label" style="font-size:0.9rem">
+            I agree to the <a href="#" onclick="openLegal('terms-and-conditions.html'); return false;" style="color:#ff6b6b">Terms of Service</a> and <a href="#" onclick="openLegal('privacy-policy.html'); return false;" style="color:#ff6b6b">Privacy Policy</a>
+          </label>
+        </div>
+
+        <!-- Submit button -->
+        <button type="submit" class="btn-register mt-4" id="submitBtn">
+          Create My Account 🐾
+        </button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+  // ============================================
+  // Function: validatePhone
+  // Validates phone number is exactly 10 digits
+  // Shows feedback below phone input
+  // ============================================
+  function validatePhone() {
+    const phone = document.getElementById('phone').value.trim();
+    const hint = document.getElementById('phoneHint');
+    
+    if (phone === '') {
+      hint.textContent = '';
+    } else if (phone.length === 10 && /^\d{10}$/.test(phone)) {
+      hint.textContent = '✅ Valid phone number';
+      hint.style.color = 'green';
+      return true;
+    } else {
+      hint.textContent = '❌ Phone must be exactly 10 digits';
+      hint.style.color = 'red';
+      return false;
+    }
+  }
+
+  // ============================================
+  // Function: validateEmail
+  // Validates email format and requires a Gmail address
+  // ============================================
+  function validateEmail(email) {
+    const emailRegex = /^[^\s@]+@gmail\.com$/i;
+    return emailRegex.test(email);
+  }
+
+  // Attach phone validation on input
+  document.addEventListener('DOMContentLoaded', function() {
+    const phoneInput = document.getElementById('phone');
+    if (phoneInput) {
+      phoneInput.addEventListener('input', validatePhone);
+    }
+  });
+
+  // ============================================
+  // Function: checkMatch
+  // Checks if password and confirm password match
+  // Shows green tick or red X as user types
+  // ============================================
+  function checkMatch() {
+    const pass = document.getElementById('password').value;
+    const confirm = document.getElementById('confirmPassword').value;
+    const hint = document.getElementById('matchHint');
+    
+    if (confirm === '') {
+      hint.textContent = '';
+    } else if (pass === confirm) {
+      hint.textContent = '✅ Passwords match!';
+      hint.style.color = 'green';
+    } else {
+      hint.textContent = '❌ Passwords do not match';
+      hint.style.color = 'red';
+    }
+  }
+
+  // ============================================
+  // Function: showMessage
+  // Shows success (green) or error (red) message
+  // in the msgBox div above the form
+  // ============================================
+  function showMessage(text, type) {
+    const box = document.getElementById('msgBox');
+    box.textContent = text;
+    box.className = `msg-box msg-${type}`;
+  }
+
+  // ============================================
+  // Function: registerUser
+  // Called when the registration form is submitted
+  // 1. Validates form data (email, phone, passwords)
+  // 2. Sends data to Spring Boot backend
+  // 3. Redirects to login page on success
+  // ============================================
+  async function registerUser(event) {
+    event.preventDefault();  // stops page from refreshing on submit
+
+    // Get form values
+    const name = document.getElementById('name').value.trim();
+    const email = document.getElementById('email').value.trim();
+    const phone = document.getElementById('phone').value.trim();
+    const password = document.getElementById('password').value;
+    const confirmPassword = document.getElementById('confirmPassword').value;
+    const countryCode = document.getElementById('countryCode').value;
+
+    // Validate email format
+    if (!validateEmail(email)) {
+      showMessage('❌ Enter a correct email', 'error');
+      return;
+    }
+
+    // Validate phone number
+    if (!phone || phone.length !== 10 || !/^\d{10}$/.test(phone)) {
+      showMessage('❌ Phone number must be exactly 10 digits!', 'error');
+      document.getElementById('phone').focus();
+      return;
+    }
+    
+    // Check passwords match before sending to server
+    if (password !== confirmPassword) {
+      showMessage('❌ Passwords do not match!', 'error');
+      return;  // stop here, don't submit
+    }
+
+    // Validate name
+    if (!name || name.length < 2) {
+      showMessage('❌ Please enter a valid name!', 'error');
+      return;
+    }
+
+    // Reserved admin email check
+    const ADMIN_EMAIL = 'admin@petcare.com';
+    if (email.toLowerCase() === ADMIN_EMAIL) {
+      showMessage('❌ This email is reserved for the administrator. Please choose a different email.', 'error');
+      return;
+    }
+
+    // Collect all form data into a JavaScript object
+    const userData = {
+      name: name,
+      email: email,
+      password: password,
+      phone: countryCode + phone,  // combine country code with phone number
+      role: 'USER'
+    };
+
+    // Disable the button while sending (prevent double-click)
+    const btn = document.getElementById('submitBtn');
+    btn.textContent = 'Creating account... ⏳';
+    btn.classList.add('loading');
+    btn.disabled = true;
+
+    try {
+      // Send POST request to Spring Boot backend
+      const response = await fetch('http://localhost:8080/api/users/register', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(userData)
+      });
+
+      const result = await response.json();
+
+      if (response.ok) {
+        // Show success message and redirect to login page
+        showMessage('🎉 Account created successfully! Redirecting to login...', 'success');
+        setTimeout(() => {
+          window.location.href = 'login.html';
+        }, 3000);
+      } else {
+        // Server returned an error (like duplicate email)
+        showMessage('❌ ' + (result.message || 'Registration failed'), 'error');
+        btn.textContent = 'Create My Account 🐾';
+        btn.disabled = false;
+        btn.classList.remove('loading');
+      }
+
+    } catch (error) {
+      // Network error — backend might not be running
+      showMessage('⚠️ Cannot connect to server. Make sure Spring Boot is running on port 8080!', 'error');
+      btn.textContent = 'Create My Account 🐾';
+      btn.disabled = false;
+      btn.classList.remove('loading');
+    }
+  }
+
+  // Open legal pages in a way that preserves window.opener so the child
+  // can mark the checkbox when the user accepts. Falls back to navigation
+  // if popups are blocked.
+  function openLegal(url) {
+    try {
+      const child = window.open(url, '_blank');
+      if (child) {
+        child.focus();
+      } else {
+        // Popup blocked — navigate in same tab
+        window.location.href = url;
+      }
+    } catch (e) {
+      window.location.href = url;
+    }
+  }
+</script>
+
+</body>
+</html>

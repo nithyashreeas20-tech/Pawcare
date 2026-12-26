@@ -1,0 +1,461 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Prescription - PawCare 🐾</title>
+
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+
+  <style>
+    * { margin:0; padding:0; box-sizing:border-box; }
+    body { font-family:'Nunito',sans-serif; background:#f4f6fb; color:#2d3436; }
+    :root { --primary:#ff6b6b; --rx-color:#a29bfe; --sidebar-w:260px; }
+
+    .layout { display:flex; min-height:100vh; }
+    .sidebar { width:var(--sidebar-w); background:#2d3436; color:white; position:fixed; top:0; left:0; height:100vh; overflow-y:auto; z-index:100; display:flex; flex-direction:column; }
+    .sidebar-brand { padding:25px 20px; border-bottom:1px solid rgba(255,255,255,0.1); }
+    .sidebar-brand h4 { font-family:'Fredoka One',cursive; font-size:1.5rem; color:var(--primary); margin:0; }
+    .sidebar-brand p { font-size:0.8rem; color:#aaa; margin:0; }
+    .nav-section-title { padding:15px 20px 5px; font-size:0.7rem; text-transform:uppercase; letter-spacing:1.5px; color:#666; font-weight:800; }
+    .sidebar-link { display:flex; align-items:center; gap:12px; padding:12px 20px; color:#bbb; text-decoration:none; font-weight:700; font-size:0.92rem; border-radius:12px; margin:2px 10px; transition:all 0.2s; }
+    .sidebar-link:hover,.sidebar-link.active { background:rgba(255,107,107,0.15); color:white; }
+    .sidebar-link.active { background:var(--primary); }
+    .sidebar-logout { margin-top:auto; padding:20px; border-top:1px solid rgba(255,255,255,0.1); }
+    .btn-logout { width:100%; background:rgba(255,107,107,0.15); color:#ff6b6b; border:1px solid rgba(255,107,107,0.3); border-radius:12px; padding:10px; font-family:'Nunito',sans-serif; font-weight:800; cursor:pointer; transition:all 0.2s; }
+    .btn-logout:hover { background:var(--primary); color:white; }
+    .main-content { margin-left:var(--sidebar-w); flex:1; }
+    .topbar { background:white; padding:15px 30px; display:flex; align-items:center; justify-content:space-between; box-shadow:0 2px 10px rgba(0,0,0,0.06); position:sticky; top:0; z-index:90; }
+    .topbar h5 { font-family:'Fredoka One',cursive; font-size:1.4rem; color:#2d3436; margin:0; }
+    .user-chip { display:flex; align-items:center; gap:10px; background:#fff5f5; padding:8px 15px; border-radius:25px; font-weight:700; font-size:0.9rem; color:var(--primary); }
+    .avatar { width:36px; height:36px; background:linear-gradient(135deg,var(--primary),#ff9ff3); border-radius:50%; display:flex; align-items:center; justify-content:center; color:white; font-weight:800; font-size:0.9rem; }
+    .page-body { padding:25px 30px; }
+
+    .page-header { background:linear-gradient(135deg,#f0eeff,#e6e0ff); border-radius:20px; padding:25px 30px; margin-bottom:25px; display:flex; align-items:center; gap:20px; }
+    .page-header .icon { font-size:3.5rem; }
+    .page-header h3 { font-family:'Fredoka One',cursive; font-size:1.7rem; color:#2d3436; margin:0; }
+    .page-header p { color:#888; margin:0; font-size:0.95rem; }
+
+    .form-card { background:white; border-radius:20px; padding:28px; box-shadow:0 3px 15px rgba(0,0,0,0.07); margin-bottom:20px; }
+    .form-card-title { font-family:'Fredoka One',cursive; font-size:1.15rem; color:#2d3436; margin-bottom:18px; padding-bottom:10px; border-bottom:2px solid #f5f5f5; }
+    .form-label { font-weight:700; color:#555; font-size:0.88rem; margin-bottom:5px; }
+    .form-control,.form-select { border:2px solid #f0f0f0; border-radius:12px; padding:11px 15px; font-family:'Nunito',sans-serif; font-size:0.93rem; transition:border-color 0.3s; background:#fafafa; }
+    .form-control:focus,.form-select:focus { border-color:var(--rx-color); box-shadow:0 0 0 3px rgba(162,155,254,0.15); background:white; outline:none; }
+
+    /* ── Medicine Rows ── */
+    /* Each medicine row can be dynamically added/removed */
+    .medicine-row {
+      background: #fafafa;
+      border: 2px solid #f0f0f0;
+      border-radius: 14px;
+      padding: 15px;
+      margin-bottom: 12px;
+      position: relative;
+      transition: border-color 0.2s;
+    }
+
+    .medicine-row:focus-within { border-color: var(--rx-color); }
+
+    /* Remove button on each medicine row */
+    .remove-btn {
+      position: absolute;
+      top: 10px; right: 10px;
+      background: #fee2e2; color: #c0392b;
+      border: none; border-radius: 8px;
+      padding: 4px 10px; font-size: 0.8rem;
+      cursor: pointer; font-weight:700;
+      transition: all 0.2s;
+    }
+    .remove-btn:hover { background: #c0392b; color: white; }
+
+    /* Add Medicine button */
+    .btn-add-med {
+      background: #f0eeff; color: var(--rx-color);
+      border: 2px dashed var(--rx-color);
+      border-radius: 12px; padding: 10px 20px;
+      font-family: 'Nunito', sans-serif;
+      font-weight: 800; cursor: pointer;
+      font-size: 0.9rem; transition: all 0.2s;
+      width: 100%;
+    }
+    .btn-add-med:hover { background: var(--rx-color); color: white; }
+
+    /* ── Prescription Preview (printable look) ── */
+    .rx-preview {
+      background: white;
+      border-radius: 20px;
+      padding: 25px;
+      box-shadow: 0 3px 15px rgba(0,0,0,0.07);
+      position: sticky;
+      top: 90px;
+    }
+
+    /* The Rx symbol (℞) header */
+    .rx-header {
+      background: linear-gradient(135deg, var(--rx-color), #6c5ce7);
+      border-radius: 14px;
+      padding: 15px 20px;
+      color: white;
+      margin-bottom: 18px;
+      text-align: center;
+    }
+
+    .rx-symbol { font-family:'Fredoka One',cursive; font-size:2.5rem; }
+    .rx-header p { opacity:0.85; font-size:0.82rem; margin:0; }
+
+    .rx-info-row { display:flex; justify-content:space-between; padding:8px 0; border-bottom:1px dashed #f0f0f0; font-size:0.87rem; }
+    .rx-info-row .label { color:#888; font-weight:700; }
+    .rx-info-row .value { font-weight:800; text-align:right; }
+
+    /* Medicine item in the preview */
+    .rx-medicine {
+      background: #f0eeff;
+      border-radius: 10px;
+      padding: 10px 14px;
+      margin: 8px 0;
+      font-size: 0.85rem;
+    }
+    .rx-medicine .med-name { font-weight:800; color:#6c5ce7; }
+    .rx-medicine .med-detail { color:#888; font-size:0.8rem; margin-top:3px; }
+
+    /* Print button */
+    .btn-print {
+      background: white; color: var(--rx-color);
+      border: 2px solid var(--rx-color);
+      border-radius: 12px; padding: 10px 20px;
+      font-family: 'Nunito', sans-serif;
+      font-weight: 800; cursor: pointer; font-size: 0.88rem;
+      transition: all 0.2s; width: 100%; margin-top: 12px;
+    }
+    .btn-print:hover { background: var(--rx-color); color: white; }
+
+    .btn-submit { background:linear-gradient(135deg,#a29bfe,#6c5ce7); color:white; border:none; padding:14px 35px; border-radius:14px; font-family:'Nunito',sans-serif; font-size:1rem; font-weight:800; cursor:pointer; transition:transform 0.2s,box-shadow 0.2s; box-shadow:0 6px 20px rgba(162,155,254,0.4); }
+    .btn-submit:hover { transform:translateY(-2px); box-shadow:0 10px 30px rgba(162,155,254,0.5); }
+    .btn-submit:disabled { background:#ccc; box-shadow:none; cursor:not-allowed; transform:none; }
+
+    .msg-box { border-radius:12px; padding:12px 16px; margin-bottom:15px; font-weight:700; font-size:0.9rem; display:none; }
+    .msg-success { background:#d1fae5; color:#065f46; border:1.5px solid #6ee7b7; display:block; }
+    .msg-error   { background:#fee2e2; color:#991b1b; border:1.5px solid #fca5a5; display:block; }
+
+    /* Past prescriptions list */
+    .rx-list-item { background:white; border-radius:14px; padding:15px 18px; margin-bottom:10px; box-shadow:0 2px 8px rgba(0,0,0,0.06); display:flex; align-items:center; gap:15px; }
+    .rx-list-item .rx-icon { font-size:2rem; }
+    .rx-list-item .rx-info { flex:1; }
+    .rx-list-item .rx-info strong { display:block; font-size:0.92rem; }
+    .rx-list-item .rx-info span { font-size:0.8rem; color:#888; }
+
+
+
+    /* Prescription popup modal */
+    .rx-modal-overlay { display:none; position:fixed; inset:0; background:rgba(0,0,0,0.45); z-index:2000; align-items:center; justify-content:center; padding:20px; }
+    .rx-modal-overlay.active { display:flex; }
+    .rx-modal-card { background:white; border-radius:22px; width:95%; max-width:650px; max-height:90vh; overflow-y:auto; box-shadow:0 20px 60px rgba(0,0,0,0.25); animation:rxPopup 0.25s ease-out; }
+    @keyframes rxPopup { from { opacity:0; transform:translateY(25px) scale(0.98); } to { opacity:1; transform:translateY(0) scale(1); } }
+    .rx-modal-header { background:linear-gradient(135deg,#a29bfe,#6c5ce7); color:white; padding:22px 26px; display:flex; justify-content:space-between; align-items:center; }
+    .rx-modal-header h5 { font-family:'Fredoka One',cursive; margin:0; font-size:1.25rem; }
+    .rx-modal-close { background:rgba(255,255,255,0.2); color:white; border:none; width:34px; height:34px; border-radius:50%; font-size:1.2rem; cursor:pointer; font-weight:800; }
+    .rx-modal-body { padding:24px 26px; }
+    .rx-popup-section-title { font-weight:800; color:#888; text-transform:uppercase; font-size:0.8rem; letter-spacing:0.5px; margin:18px 0 8px; }
+
+    @media print {
+      /* Only show the prescription preview when printing */
+      .sidebar, .topbar, .col-lg-8, .page-header { display:none !important; }
+      .main-content { margin-left:0 !important; }
+      .rx-preview { box-shadow:none; position:static; }
+      .btn-print { display:none; }
+    }
+
+    @media(max-width:768px) {
+      .sidebar { transform:translateX(-100%); }
+      .sidebar.open { transform:translateX(0); }
+      .main-content { margin-left:0; }
+      .page-body { padding:15px; }
+    }
+  </style>
+  <link rel="stylesheet" href="shared-ui.css">
+  </head>
+<body>
+<div class="layout">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-brand">
+      <h4>🐾 PawCare</h4>
+      <p>Hello, <span id="sidebarName">User</span> 👋</p>
+    </div>
+    <nav style="padding:10px 0;flex:1">
+      <div class="nav-section-title">Main</div>
+      <a href="dashboard.html"        class="sidebar-link"><span>📊</span> Dashboard</a>
+      <a href="pet-register.html"     class="sidebar-link"><span>🐾</span> My Pets</a>
+      <a href="book-appointment.html" class="sidebar-link"><span>🩺</span> Appointments</a>
+      <a href="medical-history.html"  class="sidebar-link"><span>📋</span> Medical History</a>
+      <a href="prescription.html"    class="sidebar-link active"><span>💊</span> Prescriptions</a>
+      <div class="nav-section-title" style="margin-top:10px">Services</div>
+      <a href="grooming.html"    class="sidebar-link"><span>✂️</span> Grooming</a>
+      <a href="boarding.html"    class="sidebar-link"><span>🏡</span> Boarding</a>
+      <a href="vaccination.html" class="sidebar-link"><span>💉</span> Vaccination</a>
+      <a href="shop.html"        class="sidebar-link"><span>🛍️</span> Pet Shop</a>
+      <a href="adoption.html"    class="sidebar-link"><span>❤️</span> Adoption</a>
+      <div class="nav-section-title" style="margin-top:10px">Billing</div>
+      <a href="bill.html"    class="sidebar-link"><span>🧾</span> Bills</a>
+      <div class="nav-section-title" style="margin-top:10px">Other</div>
+      <a href="feedback.html" class="sidebar-link"><span>⭐</span> Feedback</a>
+    </nav>
+    <div class="sidebar-logout"><button class="btn-logout" onclick="logout()">🚪 Logout</button></div>
+  </aside>
+
+  <!-- MAIN CONTENT -->
+  <div class="main-content">
+    <div class="topbar">
+      
+      <h5>💊 Prescription</h5>
+      <div class="user-chip">
+        <div class="avatar" id="avatarInitial">U</div>
+        <span id="topbarName">User</span>
+      </div>
+    </div>
+
+    <div class="page-body">
+
+      <div class="page-header">
+        <div class="icon">💊</div>
+        <div>
+          <h3>Prescriptions</h3>
+          <p>View medicines and additional instructions prescribed by the admin or vet.</p>
+        </div>
+      </div>
+
+      <div class="row g-4">
+
+        <!-- LEFT: Read-only prescription details -->
+        <div class="col-lg-7">
+          <div id="msgBox" class="msg-box"></div>
+
+          <!-- Prescription details populated from admin-saved records -->
+          <div class="form-card" id="currentPrescriptionBox">
+            <div class="form-card-title">Prescription Details</div>
+            <p style="color:#aaa;text-align:center;padding:20px;margin:0">Loading prescription details...</p>
+          </div>
+
+
+          <!-- Past Prescriptions -->
+          <div class="form-card mt-4">
+            <div class="form-card-title">📜 Past Prescriptions</div>
+            <!-- Filled by loadPastPrescriptions() -->
+            <div id="pastRxList">
+              <p style="color:#aaa;text-align:center;padding:20px">Loading past prescriptions...</p>
+            </div>
+          </div>
+
+        </div><!-- end col-lg-7 -->
+
+        <!-- RIGHT: Live Prescription Preview -->
+        <div class="col-lg-5">
+          <div class="rx-preview" id="rxPreviewCard">
+            <!-- Prescription header -->
+            <div class="rx-header">
+              <div class="rx-symbol">℞</div>
+              <p>PawCare Veterinary Clinic</p>
+              <p style="font-size:0.75rem;opacity:0.7">Date: <span id="prevDate">-</span></p>
+            </div>
+
+            <!-- Pet and vet info in preview -->
+            <div class="rx-info-row">
+              <span class="label">🐾 Patient</span>
+              <span class="value" id="prevPet">-</span>
+            </div>
+            <div class="rx-info-row">
+              <span class="label">👨‍⚕️ Prescribed By</span>
+              <span class="value" id="prevVet">-</span>
+            </div>
+
+            <!-- Medicine list in preview -->
+            <div style="margin:15px 0 10px;font-weight:800;font-size:0.85rem;color:#888;text-transform:uppercase;letter-spacing:0.5px">
+              💊 Medicines
+            </div>
+            <div id="prevMedicines">
+              <div style="color:#ccc;font-size:0.85rem;text-align:center;padding:10px">
+                Add medicines to see preview
+              </div>
+            </div>
+
+            <!-- Instructions in preview -->
+            <div id="prevInstructions" style="display:none">
+              <div style="margin:12px 0 6px;font-weight:800;font-size:0.85rem;color:#888;text-transform:uppercase;letter-spacing:0.5px">📝 Instructions</div>
+              <div style="font-size:0.83rem;color:#555" id="prevInstructText"></div>
+            </div>
+
+            <!-- Print button -->
+            <button class="btn-print" onclick="window.print()">🖨️ Print Prescription</button>
+
+            <!-- Goes to bill page after prescription is saved -->
+            <a href="bill.html" style="display:block;text-align:center;margin-top:10px;color:#a29bfe;font-weight:700;font-size:0.88rem;text-decoration:none">
+              View Bill →
+            </a>
+          </div>
+        </div>
+
+      </div><!-- end row -->
+    </div>
+  </div>
+</div>
+
+
+
+<!-- PRESCRIPTION DETAILS POPUP -->
+<div class="rx-modal-overlay" id="rxPopupOverlay" onclick="closePrescriptionPopup(event)">
+  <div class="rx-modal-card" onclick="event.stopPropagation()">
+    <div class="rx-modal-header">
+      <h5 id="rxPopupTitle">Prescription Details</h5>
+      <button type="button" class="rx-modal-close" onclick="closePrescriptionPopup()">×</button>
+    </div>
+    <div class="rx-modal-body" id="rxPopupBody">
+      Loading prescription details...
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+  window.addEventListener('load', () => {
+    if (!localStorage.getItem('isLoggedIn')) { window.location.href = 'login.html'; return; }
+    const name = localStorage.getItem('userName') || 'User';
+    document.getElementById('sidebarName').textContent   = name;
+    document.getElementById('topbarName').textContent    = name;
+    document.getElementById('avatarInitial').textContent = name.charAt(0).toUpperCase();
+    loadPastPrescriptions();
+  });
+
+  async function loadPastPrescriptions() {
+    const userId  = localStorage.getItem('userId');
+    const listDiv = document.getElementById('pastRxList');
+    const detailBox = document.getElementById('currentPrescriptionBox');
+    try {
+      const res  = await fetch(`http://localhost:8080/api/prescriptions/user/${userId}`);
+      const rxs  = await res.json();
+      if (rxs.length === 0) {
+        listDiv.innerHTML = '<p style="color:#aaa;text-align:center;padding:15px">No prescriptions yet</p>';
+        detailBox.innerHTML = '<div class="form-card-title">Prescription Details</div><p style="color:#aaa;text-align:center;padding:20px;margin:0">No prescription has been written yet.</p>';
+        renderPrescriptionPreview(null);
+        return;
+      }
+      window.userPrescriptions = rxs;
+      listDiv.innerHTML = rxs.map((r, index) => `
+        <div class="rx-list-item">
+          <span class="rx-icon">℞</span>
+          <div class="rx-info">
+            <strong>Prescription ${index + 1}</strong>
+            <span>${escapeHtml(r.petName || 'Pet')} | ${r.vetName ? 'Dr. ' + escapeHtml(r.vetName) : 'Vet'} | ${formatRxDate(r.prescribedDate)}</span>
+          </div>
+          <button type="button" onclick="openPrescriptionPopup(${index})" style="background:#f0eeff;color:#a29bfe;border:none;border-radius:8px;padding:5px 12px;font-size:0.8rem;font-weight:700;cursor:pointer">View</button>
+        </div>`).join('');
+      showPrescription(rxs[0], 0);
+    } catch (e) {
+      listDiv.innerHTML = '<p style="color:#aaa;text-align:center;padding:15px">Start backend to see prescriptions</p>';
+      detailBox.innerHTML = '<div class="form-card-title">Prescription Details</div><p style="color:#aaa;text-align:center;padding:20px;margin:0">Start backend to see prescriptions.</p>';
+      renderPrescriptionPreview(null);
+    }
+  }
+
+  function showPrescriptionByIndex(index) {
+    showPrescription((window.userPrescriptions || [])[index], index);
+  }
+
+  function showPrescription(rx, index = 0) {
+    if (!rx) return;
+    const medicines = Array.isArray(rx.medicines) ? rx.medicines : [];
+    document.getElementById('currentPrescriptionBox').innerHTML = `
+      <div class="form-card-title">Prescription ${index + 1}</div>
+      <div class="rx-info-row"><span class="label">Patient</span><span class="value">${escapeHtml(rx.petName || '-')}</span></div>
+      <div class="rx-info-row"><span class="label">Prescribed By</span><span class="value">${rx.vetName ? 'Dr. ' + escapeHtml(rx.vetName) : '-'}</span></div>
+      <div class="rx-info-row"><span class="label">Date</span><span class="value">${formatRxDate(rx.prescribedDate)}</span></div>
+      <div style="margin:18px 0 8px;font-weight:800;color:#888;text-transform:uppercase;font-size:0.82rem">Medicines</div>
+      ${medicines.length ? medicines.map((m, i) => `
+        <div class="rx-medicine">
+          <div class="med-name">${i + 1}. ${escapeHtml(m.medicineName || 'Medicine')}</div>
+          <div class="med-detail">${[m.dosage, m.frequency, m.duration].filter(Boolean).map(escapeHtml).join(' | ') || '-'}</div>
+        </div>`).join('') : '<p style="color:#aaa">No medicines listed.</p>'}
+      <div style="margin:18px 0 8px;font-weight:800;color:#888;text-transform:uppercase;font-size:0.82rem">Additional Instructions</div>
+      <div style="background:#fffde7;color:#7a6000;border-radius:10px;padding:12px;font-size:0.85rem">${escapeHtml(rx.instructions || 'No additional instructions.')}</div>
+      ${rx.dietAdvice ? `<div style="margin-top:10px;background:#f0eeff;color:#6c5ce7;border-radius:10px;padding:12px;font-size:0.85rem"><strong>Dietary Advice</strong><br>${escapeHtml(rx.dietAdvice)}</div>` : ''}
+    `;
+    renderPrescriptionPreview(rx);
+  }
+
+
+
+  function openPrescriptionPopup(index) {
+    const rx = (window.userPrescriptions || [])[index];
+    if (!rx) return;
+
+    const medicines = Array.isArray(rx.medicines) ? rx.medicines : [];
+    document.getElementById('rxPopupTitle').textContent = `Prescription ${index + 1}`;
+
+    document.getElementById('rxPopupBody').innerHTML = `
+      <div class="rx-info-row"><span class="label">Patient</span><span class="value">${escapeHtml(rx.petName || '-')}</span></div>
+      <div class="rx-info-row"><span class="label">Prescribed By</span><span class="value">${rx.vetName ? 'Dr. ' + escapeHtml(rx.vetName) : '-'}</span></div>
+      <div class="rx-info-row"><span class="label">Date</span><span class="value">${formatRxDate(rx.prescribedDate)}</span></div>
+
+      <div class="rx-popup-section-title">Medicines</div>
+      ${medicines.length ? medicines.map((m, i) => `
+        <div class="rx-medicine">
+          <div class="med-name">${i + 1}. ${escapeHtml(m.medicineName || 'Medicine')}</div>
+          <div class="med-detail">${[m.dosage, m.frequency, m.duration].filter(Boolean).map(escapeHtml).join(' | ') || '-'}</div>
+        </div>`).join('') : '<p style="color:#aaa">No medicines listed.</p>'}
+
+      <div class="rx-popup-section-title">Additional Instructions</div>
+      <div style="background:#fffde7;color:#7a6000;border-radius:10px;padding:12px;font-size:0.85rem">${escapeHtml(rx.instructions || 'No additional instructions.')}</div>
+      ${rx.dietAdvice ? `<div class="rx-popup-section-title">Dietary Advice</div><div style="background:#f0eeff;color:#6c5ce7;border-radius:10px;padding:12px;font-size:0.85rem">${escapeHtml(rx.dietAdvice)}</div>` : ''}
+    `;
+
+    document.getElementById('rxPopupOverlay').classList.add('active');
+  }
+
+  function closePrescriptionPopup(event) {
+    if (!event || event.target.id === 'rxPopupOverlay') {
+      document.getElementById('rxPopupOverlay').classList.remove('active');
+    }
+  }
+
+  function renderPrescriptionPreview(rx) {
+    document.getElementById('prevDate').textContent = rx ? formatRxDate(rx.prescribedDate) : '-';
+    document.getElementById('prevPet').textContent = rx?.petName || '-';
+    document.getElementById('prevVet').textContent = rx?.vetName ? 'Dr. ' + rx.vetName : '-';
+    const medicines = Array.isArray(rx?.medicines) ? rx.medicines : [];
+    document.getElementById('prevMedicines').innerHTML = medicines.length ? medicines.map((m, i) => `
+      <div class="rx-medicine">
+        <div class="med-name">${i + 1}. ${escapeHtml(m.medicineName || 'Medicine')} ${m.dosage ? '- ' + escapeHtml(m.dosage) : ''}</div>
+        <div class="med-detail">${[m.frequency, m.duration].filter(Boolean).map(escapeHtml).join(' | ') || '-'}</div>
+      </div>`).join('') : '<div style="color:#ccc;font-size:0.85rem;text-align:center;padding:10px">No medicines listed</div>';
+    const instrDiv = document.getElementById('prevInstructions');
+    if (rx?.instructions) {
+      instrDiv.style.display = 'block';
+      document.getElementById('prevInstructText').textContent = rx.instructions;
+    } else {
+      instrDiv.style.display = 'none';
+    }
+  }
+
+  function formatRxDate(value) {
+    return value ? new Date(value).toLocaleDateString('en-IN') : '-';
+  }
+
+  function escapeHtml(value) {
+    return String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  }
+
+  function showMsg(text, type) {
+    const b = document.getElementById('msgBox');
+    b.textContent = text; b.className = `msg-box msg-${type}`;
+  }
+
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') document.getElementById('rxPopupOverlay')?.classList.remove('active');
+  });
+
+  function logout() { localStorage.clear(); window.location.href = 'login.html'; }
+</script>
+  <script src="shared-ui.js"></script>
+</body>
+</html>

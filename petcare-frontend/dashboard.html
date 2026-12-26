@@ -1,0 +1,1018 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard - PawCare 🐾</title>
+
+  <!-- Bootstrap 5 CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <!-- Bootstrap Icons for small icons inside buttons/cards -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css" rel="stylesheet">
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+
+  <style>
+    /* =============================================
+       GLOBAL STYLES
+    ============================================= */
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Nunito', sans-serif;
+      background: #f4f6fb; /* light blue-grey page background */
+      color: #2d3436;
+    }
+
+    /* CSS variables — change these to retheme the whole dashboard */
+    :root {
+      --primary:   #ff6b6b;
+      --secondary: #feca57;
+      --blue:      #48dbfb;
+      --purple:    #a29bfe;
+      --green:     #55efc4;
+      --dark:      #2d3436;
+      --sidebar-w: 260px;   /* width of the left sidebar */
+    }
+
+    /* =============================================
+       LAYOUT: SIDEBAR + MAIN CONTENT SIDE BY SIDE
+    ============================================= */
+    .layout {
+      display: flex;
+      min-height: 100vh;
+    }
+
+    /* =============================================
+       SIDEBAR — left navigation panel
+    ============================================= */
+    .sidebar {
+      width: var(--sidebar-w);
+      background: var(--dark);          /* dark background */
+      color: white;
+      display: flex;
+      flex-direction: column;
+      position: fixed;                  /* stays fixed while page scrolls */
+      top: 0;
+      left: 0;
+      height: 100vh;
+      overflow-y: auto;                 /* scroll if too many items */
+      z-index: 100;
+      transform: translateX(0);
+      transition: transform 0.3s ease-in-out;       /* slide in/out on mobile */
+    }
+
+    .sidebar.closed { transform: translateX(-100%); }
+
+    /* Sidebar brand logo area */
+    .sidebar-brand {
+      padding: 25px 20px;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+    }
+
+    .sidebar-brand h4 {
+      font-family: 'Fredoka One', cursive;
+      font-size: 1.5rem;
+      color: var(--primary);
+      margin: 0;
+    }
+
+    .sidebar-brand p { font-size: 0.8rem; color: #aaa; margin: 0; }
+
+    /* Sidebar navigation links */
+    .nav-section-title {
+      padding: 15px 20px 5px;
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      color: #666;
+      font-weight: 800;
+    }
+
+    /* Each sidebar link */
+    .sidebar-link {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 20px;
+      color: #bbb;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 0.92rem;
+      border-radius: 12px;
+      margin: 2px 10px;
+      transition: all 0.2s;
+    }
+
+    .sidebar-link:hover,
+    .sidebar-link.active {
+      background: rgba(255, 107, 107, 0.15); /* translucent red background */
+      color: white;
+    }
+
+    .sidebar-link.active {
+      background: var(--primary);
+      color: white;
+    }
+
+    /* Icon inside sidebar links */
+    .sidebar-link .icon { font-size: 1.1rem; }
+
+    /* Logout button at bottom of sidebar */
+    .sidebar-logout {
+      margin-top: auto;                   /* pushes to very bottom */
+      padding: 20px;
+      border-top: 1px solid rgba(255,255,255,0.1);
+    }
+
+    .btn-logout {
+      width: 100%;
+      background: rgba(255,107,107,0.15);
+      color: #ff6b6b;
+      border: 1px solid rgba(255,107,107,0.3);
+      border-radius: 12px;
+      padding: 10px;
+      font-family: 'Nunito', sans-serif;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .btn-logout:hover { background: var(--primary); color: white; }
+
+    /* =============================================
+       MAIN CONTENT — right side of layout
+    ============================================= */
+    .main-content {
+      margin-left: var(--sidebar-w);    /* offset by sidebar width */
+      flex: 1;
+      padding: 0;
+      transition: margin-left 0.3s ease-in-out;
+    }
+
+    .main-content.expanded { margin-left: 0; }
+
+    /* =============================================
+       TOP BAR — header across main content
+    ============================================= */
+    .topbar {
+      background: white;
+      padding: 15px 30px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.06);
+      position: sticky;
+      top: 0;
+      z-index: 90;
+    }
+
+    .topbar-left { display: flex; align-items: center; gap: 15px; }
+    .hamburger-btn { background: none; border: none; font-size: 1.5rem; cursor: pointer; color: #2d3436; transition: color 0.2s; padding: 5px; }
+    .hamburger-btn:hover { color: var(--primary); }
+
+    .topbar h5 {
+      font-family: 'Fredoka One', cursive;
+      font-size: 1.4rem;
+      color: var(--dark);
+      margin: 0;
+    }
+
+    .topbar-right { display: flex; align-items: center; gap: 15px; position: relative; }
+
+    /* User avatar / greeting in topbar */
+    .user-chip {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: #fff5f5;
+      padding: 8px 15px;
+      border-radius: 25px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      color: var(--primary);
+      cursor: pointer;
+      border: none;
+      transition: all 0.2s;
+    }
+    .user-chip:hover { background: #ffe8e8; transform: scale(1.05); }
+    .user-menu { position: relative; }
+    .user-dropdown { position: absolute; right: 0; top: calc(100% + 8px); background: white; border-radius: 12px; box-shadow: 0 8px 30px rgba(0,0,0,0.12); padding: 8px; display: none; min-width: 160px; z-index: 1001; animation: dropdownSlide 0.2s ease-out; }
+    .user-dropdown.show { display: block; }
+    @keyframes dropdownSlide { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
+    .btn-logout-small { width: 100%; background: transparent; color: #ff6b6b; border: 1px solid rgba(255,107,107,0.15); border-radius: 10px; padding: 8px 10px; font-weight: 800; cursor: pointer; transition: all 0.2s; }
+    .btn-logout-small:hover { background: #ff6b6b; color: white; }
+
+    .avatar {
+      width: 36px;
+      height: 36px;
+      background: linear-gradient(135deg, var(--primary), #ff9ff3);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-weight: 800;
+      font-size: 0.9rem;
+    }
+
+    /* =============================================
+       PAGE BODY — scrollable content area
+    ============================================= */
+    .page-body { padding: 25px 30px; }
+
+    /* =============================================
+       WELCOME BANNER — greeting card at top
+    ============================================= */
+    .welcome-banner {
+      background: linear-gradient(135deg, #ff6b6b, #ff9ff3, #feca57);
+      background-size: 200% 200%;
+      animation: gradShift 6s ease infinite;
+      border-radius: 20px;
+      padding: 30px;
+      color: white;
+      margin-bottom: 25px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    @keyframes gradShift {
+      0%   { background-position: 0% 50%; }
+      50%  { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    /* Decorative big pet emoji inside banner */
+    .welcome-banner .bg-pet {
+      position: absolute;
+      right: 30px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 5rem;
+      opacity: 0.25;
+    }
+
+    .welcome-banner h3 {
+      font-family: 'Fredoka One', cursive;
+      font-size: 1.8rem;
+    }
+
+    .welcome-banner p { opacity: 0.9; font-size: 1rem; margin: 5px 0; }
+
+    /* =============================================
+       STAT CARDS ROW — 4 number cards at top
+    ============================================= */
+    .stat-card {
+      background: white;
+      border-radius: 18px;
+      padding: 22px;
+      box-shadow: 0 3px 15px rgba(0,0,0,0.07);
+      transition: transform 0.2s;
+      height: 100%;
+    }
+
+    .stat-card:hover { transform: translateY(-4px); }
+
+    .stat-icon {
+      width: 50px;
+      height: 50px;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+      margin-bottom: 12px;
+    }
+
+    /* Different color backgrounds for each stat icon */
+    .icon-red    { background: #fff0f0; }
+    .icon-yellow { background: #fffde7; }
+    .icon-blue   { background: #e8f8ff; }
+    .icon-green  { background: #eafff7; }
+
+    .stat-card .number {
+      font-family: 'Fredoka One', cursive;
+      font-size: 2rem;
+      color: var(--dark);
+      line-height: 1;
+    }
+
+    .stat-card .label { color: #888; font-size: 0.85rem; font-weight: 700; margin-top: 4px; }
+
+    /* =============================================
+       SECTION HEADERS
+    ============================================= */
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 30px 0 15px;
+    }
+
+    .section-head h5 {
+      font-family: 'Fredoka One', cursive;
+      font-size: 1.3rem;
+      color: var(--dark);
+      margin: 0;
+    }
+
+    .btn-view-all {
+      font-size: 0.85rem;
+      color: var(--primary);
+      text-decoration: none;
+      font-weight: 700;
+    }
+
+    /* =============================================
+       PET CARDS — shows each registered pet
+    ============================================= */
+    .pet-card {
+      background: white;
+      border-radius: 18px;
+      padding: 20px;
+      box-shadow: 0 3px 15px rgba(0,0,0,0.07);
+      text-align: center;
+      transition: all 0.3s;
+      cursor: pointer;
+      border: 2px solid transparent;
+      height: 100%;
+    }
+
+    .pet-card:hover {
+      border-color: var(--primary);
+      transform: translateY(-5px);
+      box-shadow: 0 12px 30px rgba(255,107,107,0.15);
+    }
+
+    .pet-emoji { font-size: 3rem; display: block; margin-bottom: 10px; }
+
+    .pet-card h6 {
+      font-family: 'Fredoka One', cursive;
+      font-size: 1.1rem;
+      margin-bottom: 4px;
+    }
+
+    .pet-card p { font-size: 0.82rem; color: #888; margin: 0; }
+
+    /* Small badges on pet card (species, age) */
+    .pet-badge {
+      display: inline-block;
+      background: #fff0f0;
+      color: var(--primary);
+      padding: 2px 10px;
+      border-radius: 20px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      margin-top: 6px;
+    }
+
+    /* Add New Pet card */
+    .add-pet-card {
+      background: #fff5f5;
+      border: 2px dashed #ffcdd2;
+      border-radius: 18px;
+      padding: 20px;
+      text-align: center;
+      transition: all 0.3s;
+      cursor: pointer;
+      text-decoration: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 160px;
+      color: var(--primary);
+    }
+
+    .add-pet-card:hover {
+      background: var(--primary);
+      color: white;
+      border-color: var(--primary);
+    }
+
+    .add-pet-card .plus { font-size: 2.5rem; margin-bottom: 8px; }
+    .add-pet-card span { font-weight: 800; font-size: 0.9rem; }
+
+    /* =============================================
+       UPCOMING APPOINTMENTS TABLE
+    ============================================= */
+    .appointments-card {
+      background: white;
+      border-radius: 18px;
+      padding: 20px 25px;
+      box-shadow: 0 3px 15px rgba(0,0,0,0.07);
+    }
+
+    .appt-row {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      padding: 12px 0;
+      border-bottom: 1px solid #f5f5f5;
+    }
+
+    .appt-row:last-child { border-bottom: none; }
+
+    .appt-date-box {
+      background: #fff0f0;
+      border-radius: 12px;
+      padding: 8px 12px;
+      text-align: center;
+      min-width: 55px;
+    }
+
+    .appt-date-box .day {
+      font-family: 'Fredoka One', cursive;
+      font-size: 1.3rem;
+      color: var(--primary);
+      line-height: 1;
+    }
+
+    .appt-date-box .month { font-size: 0.7rem; color: #888; font-weight: 700; }
+
+    .appt-info { flex: 1; }
+    .appt-info strong { font-size: 0.95rem; display: block; }
+    .appt-info span { font-size: 0.82rem; color: #888; }
+
+    /* Status badge on appointments */
+    .badge-confirmed { background: #d1fae5; color: #065f46; }
+    .badge-pending   { background: #fef3c7; color: #92400e; }
+    .badge-done      { background: #e0e7ff; color: #3730a3; }
+
+    /* =============================================
+       QUICK ACTION BUTTONS GRID
+    ============================================= */
+    .quick-action {
+      background: white;
+      border-radius: 16px;
+      padding: 18px 15px;
+      text-align: center;
+      text-decoration: none;
+      color: var(--dark);
+      box-shadow: 0 3px 12px rgba(0,0,0,0.06);
+      transition: all 0.25s;
+      display: block;
+      border: 2px solid transparent;
+    }
+
+    .quick-action:hover {
+      transform: translateY(-4px);
+      border-color: var(--primary);
+      color: var(--primary);
+      box-shadow: 0 10px 25px rgba(255,107,107,0.15);
+    }
+
+    .quick-action .qa-icon { font-size: 2rem; display: block; margin-bottom: 6px; }
+    .quick-action span { font-size: 0.82rem; font-weight: 800; }
+
+    /* =============================================
+       EMPTY STATE — shown when no pets registered
+    ============================================= */
+    .empty-state {
+      text-align: center;
+      padding: 40px 20px;
+      color: #aaa;
+    }
+
+    .empty-state .empty-icon { font-size: 4rem; margin-bottom: 15px; }
+    .empty-state p { font-size: 0.95rem; }
+
+    /* =============================================
+       LOADING SKELETON — shown while data loads
+    ============================================= */
+    .skeleton {
+      background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.5s infinite; /* pulsing loading effect */
+      border-radius: 8px;
+    }
+
+    @keyframes shimmer {
+      from { background-position: 200% 0; }
+      to   { background-position: -200% 0; }
+    }
+
+    /* =============================================
+       MOBILE: Hide sidebar, show hamburger
+    ============================================= */
+    .hamburger {
+      display: none;
+      background: none;
+      border: none;
+      font-size: 1.5rem;
+      cursor: pointer;
+    }
+
+    @media (max-width: 768px) {
+      .sidebar {
+        transform: translateX(-100%); /* hidden off-screen */
+      }
+      .sidebar.open {
+        transform: translateX(0);     /* slides in when hamburger clicked */
+      }
+      .main-content { margin-left: 0; }
+      .main-content.expanded { margin-left: 0; }
+      .hamburger-btn { display: block; }
+      .page-body { padding: 15px; }
+    }
+  </style>
+  <link rel="stylesheet" href="shared-ui.css">
+</head>
+<body>
+
+<div class="layout">
+
+  <!-- =============================================
+       SIDEBAR — LEFT NAVIGATION
+  ============================================= -->
+  <aside class="sidebar" id="sidebar">
+
+    <!-- Brand -->
+    <div class="sidebar-brand">
+      <h4>🐾 PawCare</h4>
+      <!-- userName filled by JavaScript from localStorage -->
+      <p>Hello, <span id="sidebarName">Loading...</span> 👋</p>
+    </div>
+
+    <!-- Navigation links -->
+    <!-- class="active" highlights the current page link -->
+    <nav style="padding: 10px 0; flex:1">
+      <div class="nav-section-title">Main</div>
+      <a href="dashboard.html"       class="sidebar-link active"><span class="icon">📊</span> Dashboard</a>
+      <a href="pet-register.html"    class="sidebar-link"><span class="icon">🐾</span> My Pets</a>
+      <a href="book-appointment.html" class="sidebar-link"><span class="icon">🩺</span> Appointments</a>
+      <a href="medical-history.html" class="sidebar-link"><span class="icon">📋</span> Medical Record</a>
+
+      <div class="nav-section-title" style="margin-top:10px">Services</div>
+      <a href="grooming.html"    class="sidebar-link"><span class="icon">✂️</span> Grooming</a>
+      <a href="boarding.html"    class="sidebar-link"><span class="icon">🏡</span> Boarding</a>
+      <a href="vaccination.html" class="sidebar-link"><span class="icon">💉</span> Vaccination</a>
+      <a href="shop.html"        class="sidebar-link"><span class="icon">🛍️</span> Pet Shop</a>
+      <a href="adoption.html"    class="sidebar-link"><span class="icon">❤️</span> Adoption</a>
+
+      <div class="nav-section-title" style="margin-top:10px">Billing</div>
+      <a href="bill.html"     class="sidebar-link"><span class="icon">🧾</span> Bills</a>
+
+      <div class="nav-section-title" style="margin-top:10px">Other</div>
+      <a href="feedback.html"  class="sidebar-link"><span class="icon">⭐</span> Feedback</a>
+    </nav>
+
+    <!-- Logout moved to topbar dropdown -->
+  </aside>
+
+  <!-- =============================================
+       MAIN CONTENT — RIGHT SIDE
+  ============================================= -->
+  <div class="main-content">
+
+    <!-- TOP BAR -->
+    <div class="topbar">
+      <!-- Hamburger: shows on mobile and desktop -->
+      <div class="topbar-left">
+        <button class="hamburger-btn" id="hamburgerBtn" onclick="toggleSidebar()">☰</button>
+        <h5>Dashboard</h5>
+      </div>
+      <!-- User menu: name filled by JavaScript -->
+      <div class="topbar-right">
+        <div class="user-menu">
+          <button id="userBtn" class="user-chip" onclick="toggleUserMenu(event)"><div class="avatar" id="avatarInitial">?</div><span id="topbarName">Loading...</span></button>
+          <div id="userMenu" class="user-dropdown" role="menu" aria-hidden="true">
+            <button class="btn-logout-small" onclick="logout()">🚪 Logout</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PAGE BODY: main scrollable content -->
+    <div class="page-body">
+
+      <!-- WELCOME BANNER -->
+      <div class="welcome-banner">
+        <div class="bg-pet">🐾</div>
+        <h3>Good day, <span id="bannerName">there</span>! 🌟</h3>
+        <p>Here's what's happening with your furry family today.</p>
+        <a href="pet-register.html" style="
+          display:inline-block;
+          margin-top:12px;
+          background:white;
+          color:#ff6b6b;
+          padding:8px 20px;
+          border-radius:25px;
+          font-weight:800;
+          text-decoration:none;
+          font-size:0.9rem;
+        ">+ Register New Pet</a>
+      </div>
+
+      <!-- ── STAT CARDS ── -->
+      <div class="row g-3 mb-2">
+        <div class="col-6 col-md-3">
+          <div class="stat-card">
+            <div class="stat-icon icon-red">🐾</div>
+            <!-- id="statPets" — JavaScript updates this number from backend -->
+            <div class="number" id="statPets">0</div>
+            <div class="label">My Pets</div>
+          </div>
+        </div>
+        <div class="col-6 col-md-3">
+          <div class="stat-card">
+            <div class="stat-icon icon-yellow">📅</div>
+            <div class="number" id="statAppts">0</div>
+            <div class="label">Appointments</div>
+          </div>
+        </div>
+        <div class="col-6 col-md-3">
+          <div class="stat-card">
+            <div class="stat-icon icon-blue">💉</div>
+            <div class="number" id="statVaccines">0</div>
+            <div class="label">Vaccinations</div>
+          </div>
+        </div>
+        <div class="col-6 col-md-3">
+          <div class="stat-card">
+            <div class="stat-icon icon-green">🧾</div>
+            <div class="number" id="statBills">0</div>
+            <div class="label">Pending Bills</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── MY PETS SECTION ── -->
+      <div class="section-head">
+        <h5>🐾 My Pets</h5>
+        <a href="pet-register.html" class="btn-view-all">View All →</a>
+      </div>
+
+      <!-- Pet cards are loaded here by JavaScript (loadMyPets function) -->
+      <div class="row g-3" id="petsContainer">
+        <!-- Loading skeleton shown while waiting for API -->
+        <div class="col-6 col-md-3">
+          <div style="height:160px;border-radius:18px" class="skeleton"></div>
+        </div>
+        <div class="col-6 col-md-3">
+          <div style="height:160px;border-radius:18px" class="skeleton"></div>
+        </div>
+      </div>
+
+      <!-- ── TWO COLUMN LAYOUT: Appointments + Quick Actions ── -->
+      <div class="row g-3 mt-2">
+
+        <!-- Upcoming Appointments -->
+        <div class="col-lg-6">
+          <div class="section-head">
+            <h5>📅 Upcoming Appointments</h5>
+            <a href="book-appointment.html" class="btn-view-all">Book New →</a>
+          </div>
+          <div class="appointments-card" id="appointmentsContainer">
+            <!-- Filled by JavaScript -->
+            <div class="empty-state">
+              <div class="empty-icon">📅</div>
+              <p>No upcoming appointments<br><a href="book-appointment.html" style="color:#ff6b6b;font-weight:700">Book one now!</a></p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="col-lg-6">
+          <div class="section-head">
+            <h5>⚡ Quick Actions</h5>
+          </div>
+          <div class="row g-2">
+            <!-- Each button links to a different form page -->
+            <div class="col-4">
+              <a href="book-appointment.html" class="quick-action">
+                <span class="qa-icon">🩺</span>
+                <span>Book Vet</span>
+              </a>
+            </div>
+            <div class="col-4">
+              <a href="grooming.html" class="quick-action">
+                <span class="qa-icon">✂️</span>
+                <span>Grooming</span>
+              </a>
+            </div>
+            <div class="col-4">
+              <a href="boarding.html" class="quick-action">
+                <span class="qa-icon">🏡</span>
+                <span>Boarding</span>
+              </a>
+            </div>
+            <div class="col-4">
+              <a href="vaccination.html" class="quick-action">
+                <span class="qa-icon">💉</span>
+                <span>Vaccinate</span>
+              </a>
+            </div>
+            <div class="col-4">
+              <a href="shop.html" class="quick-action">
+                <span class="qa-icon">🛍️</span>
+                <span>Pet Shop</span>
+              </a>
+            </div>
+            <div class="col-4">
+              <a href="adoption.html" class="quick-action">
+                <span class="qa-icon">❤️</span>
+                <span>Adopt</span>
+              </a>
+            </div>
+            <div class="col-4">
+              <a href="prescription.html" class="quick-action">
+                <span class="qa-icon">💊</span>
+                <span>Prescriptions</span>
+              </a>
+            </div>
+            <div class="col-4">
+              <a href="bill.html" class="quick-action">
+                <span class="qa-icon">🧾</span>
+                <span>Bills</span>
+              </a>
+            </div>
+            <div class="col-4">
+              <a href="feedback.html" class="quick-action">
+                <span class="qa-icon">⭐</span>
+                <span>Feedback</span>
+              </a>
+            </div>
+          </div>
+        </div>
+      </div><!-- end row -->
+
+    </div><!-- end page-body -->
+  </div><!-- end main-content -->
+</div><!-- end layout -->
+
+<!-- Bootstrap JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+  // ============================================
+  // Map of pet species to emojis
+  // Used to show the right emoji for each pet
+  // ============================================
+  const petEmojis = {
+    dog: '🐶', cat: '🐱', rabbit: '🐰',
+    bird: '🦜', fish: '🐠', hamster: '🐹',
+    parrot: '🦜', turtle: '🐢', default: '🐾'
+  };
+
+  // ============================================
+  // ON PAGE LOAD
+  // 1. Check if user is logged in
+  // 2. Fill in the user's name
+  // 3. Load pets and appointments from backend
+  // ============================================
+  window.addEventListener('load', () => {
+    // ── AUTHENTICATION CHECK ──
+    // If user is not logged in, redirect to login page
+    const isLoggedIn = localStorage.getItem('isLoggedIn');
+    if (!isLoggedIn) {
+      window.location.href = 'login.html';
+      return; // stop execution
+    }
+
+    if (localStorage.getItem('userRole') === 'ADMIN') {
+      window.location.href = 'admin-products.html';
+      return;
+    }
+
+    // ── FILL USER NAME ──
+    // Get name saved to localStorage during login
+    const name = localStorage.getItem('userName') || 'Pet Lover';
+
+    // Update name in 3 places: sidebar, topbar, banner
+    document.getElementById('sidebarName').textContent = name;
+    document.getElementById('topbarName').textContent  = name;
+    document.getElementById('bannerName').textContent  = name.split(' ')[0]; // first name only
+
+    // Set initials in the avatar circle (e.g. "John Doe" → "J")
+    document.getElementById('avatarInitial').textContent = name.charAt(0).toUpperCase();
+
+    // ── LOAD DATA FROM BACKEND ──
+    const userId = localStorage.getItem('userId');
+    loadMyPets(userId);
+    loadAppointments(userId);
+    loadStats(userId);
+  });
+
+  // ============================================
+  // Function: loadMyPets
+  // Fetches this user's registered pets from the
+  // Spring Boot backend and displays them as cards
+  //
+  // API: GET http://localhost:8080/api/pets/user/{userId}
+  // ============================================
+  async function loadMyPets(userId) {
+    const container = document.getElementById('petsContainer');
+
+    try {
+      // Call the backend API to get this user's pets
+      const response = await fetch(`http://localhost:8080/api/pets/user/${userId}`);
+      const pets = await response.json(); // array of pet objects
+
+      if (pets.length === 0) {
+        // No pets found — show empty state
+        container.innerHTML = `
+          <div class="col-12">
+            <div class="empty-state">
+              <div class="empty-icon">🐾</div>
+              <p>No pets registered yet!<br>
+              <a href="pet-register.html" style="color:#ff6b6b;font-weight:700">Register your first pet →</a></p>
+            </div>
+          </div>`;
+        return;
+      }
+
+      // Build HTML for each pet card
+      let html = '';
+      pets.forEach(pet => {
+        // Get the right emoji for this pet's species
+        const emoji = petEmojis[pet.species?.toLowerCase()] || petEmojis.default;
+
+        html += `
+          <div class="col-6 col-md-3">
+            <div class="pet-card" onclick="window.location.href='medical-history.html?petId=${pet.id}'">
+              <span class="pet-emoji">${emoji}</span>
+              <h6>${pet.name}</h6>
+              <p>${pet.breed || 'Mixed breed'}</p>
+              <span class="pet-badge">${pet.species} • ${pet.age} yr</span>
+            </div>
+          </div>`;
+      });
+
+      // Always add the "Add New Pet" button at the end
+      html += `
+        <div class="col-6 col-md-3">
+          <a href="pet-register.html" class="add-pet-card">
+            <span class="plus">➕</span>
+            <span>Add New Pet</span>
+          </a>
+        </div>`;
+
+      container.innerHTML = html;
+      // Update stat counter
+      document.getElementById('statPets').textContent = pets.length;
+
+    } catch (error) {
+      // Backend is not running — show fallback content
+      container.innerHTML = `
+        <div class="col-6 col-md-3">
+          <div class="pet-card">
+            <span class="pet-emoji">🐶</span>
+            <h6>Buddy</h6>
+            <p>Golden Retriever</p>
+            <span class="pet-badge">Dog • 3 yr</span>
+          </div>
+        </div>
+        <div class="col-6 col-md-3">
+          <a href="pet-register.html" class="add-pet-card">
+            <span class="plus">➕</span>
+            <span>Add New Pet</span>
+          </a>
+        </div>`;
+    }
+  }
+
+  // ============================================
+  // Function: loadAppointments
+  // Fetches upcoming appointments from backend
+  //
+  // API: GET http://localhost:8080/api/appointments/user/{userId}
+  // ============================================
+  async function loadAppointments(userId) {
+    const container = document.getElementById('appointmentsContainer');
+
+    try {
+      const response = await fetch(`http://localhost:8080/api/appointments/user/${userId}`);
+      const appointments = await response.json();
+
+      if (appointments.length === 0) {
+        // Keep the default empty state HTML
+        return;
+      }
+
+      let html = '';
+      // Show max 4 appointments on dashboard
+      appointments.slice(0, 4).forEach(appt => {
+        const date  = new Date(appt.appointmentDate);
+        const day   = date.getDate();
+        const month = date.toLocaleString('default', { month: 'short' });
+
+        // Pick badge color based on appointment status
+        const badgeClass = appt.status === 'Confirmed' ? 'badge-confirmed' :
+                           appt.status === 'Done'      ? 'badge-done' : 'badge-pending';
+
+        html += `
+          <div class="appt-row">
+            <div class="appt-date-box">
+              <div class="day">${day}</div>
+              <div class="month">${month}</div>
+            </div>
+            <div class="appt-info">
+              <strong>${appt.reason || 'General checkup'}</strong>
+              <span>🐾 ${appt.petName || 'Your pet'} • Dr. ${appt.vetName || 'Assigned vet'}</span>
+            </div>
+            <span class="badge rounded-pill ${badgeClass}" style="font-size:0.75rem">
+              ${appt.status}
+            </span>
+          </div>`;
+      });
+
+      container.innerHTML = html;
+      document.getElementById('statAppts').textContent = appointments.length;
+
+    } catch (error) {
+      // Show sample data if backend not available
+      container.innerHTML = `
+        <div class="appt-row">
+          <div class="appt-date-box">
+            <div class="day">15</div>
+            <div class="month">Jan</div>
+          </div>
+          <div class="appt-info">
+            <strong>General Checkup</strong>
+            <span>🐾 Buddy • Dr. Smith</span>
+          </div>
+          <span class="badge rounded-pill badge-confirmed" style="font-size:0.75rem">Confirmed</span>
+        </div>`;
+    }
+  }
+
+  // ============================================
+  // Function: loadStats
+  // Loads the 4 stat numbers at top of dashboard
+  // ============================================
+  async function loadStats(userId) {
+    try {
+      const response = await fetch(`http://localhost:8080/api/dashboard/stats/${userId}`);
+      const stats = await response.json();
+
+      document.getElementById('statVaccines').textContent = stats.vaccinations || 0;
+      document.getElementById('statBills').textContent    = stats.pendingBills  || 0;
+    } catch (error) {
+      // silently fail — numbers stay at 0
+    }
+  }
+
+  // ============================================
+  // SIDEBAR TOGGLE
+  // ============================================
+  function toggleSidebar() {
+    const sidebar = document.getElementById('sidebar');
+    const mainContent = document.querySelector('.main-content');
+    sidebar.classList.toggle('closed');
+    mainContent.classList.toggle('expanded');
+    closeUserMenu();
+  }
+
+  // ============================================
+  // USER MENU DROPDOWN
+  // ============================================
+  function toggleUserMenu(e) {
+    e.stopPropagation();
+    const m = document.getElementById('userMenu');
+    if (!m) return;
+    m.classList.toggle('show');
+    m.setAttribute('aria-hidden', String(!m.classList.contains('show')));
+  }
+
+  function closeUserMenu() {
+    const m = document.getElementById('userMenu');
+    if (m) {
+      m.classList.remove('show');
+      m.setAttribute('aria-hidden', 'true');
+    }
+  }
+
+  document.addEventListener('click', function(ev) {
+    const m = document.getElementById('userMenu');
+    const btn = document.getElementById('userBtn');
+    if (!m) return;
+    if (m.classList.contains('show')) {
+      if (ev.target !== m && !m.contains(ev.target) && ev.target !== btn && !btn.contains(ev.target)) {
+        m.classList.remove('show');
+        m.setAttribute('aria-hidden', 'true');
+      }
+    }
+  });
+
+  // ============================================
+  // Function: logout
+  // Clears all saved login data and goes to login
+  // ============================================
+  function logout() {
+    closeUserMenu();
+    // Remove everything we saved at login time
+    localStorage.removeItem('isLoggedIn');
+    localStorage.removeItem('userId');
+    localStorage.removeItem('userName');
+    localStorage.removeItem('userEmail');
+    localStorage.removeItem('userRole');
+
+    // Redirect to login page
+    window.location.href = 'login.html';
+  }
+</script>
+
+<script src="shared-ui.js"></script>
+</body>
+</html>

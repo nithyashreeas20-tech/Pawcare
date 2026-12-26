@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Book Appointment - PawCare 🐾</title>
+
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+
+  <style>
+    * { margin:0; padding:0; box-sizing:border-box; }
+    body { font-family:'Nunito',sans-serif; background:#f4f6fb; color:#2d3436; }
+    :root { --primary:#ff6b6b; --sidebar-w:260px; }
+
+    /* ── Layout ── */
+    .layout { display:flex; min-height:100vh; }
+    .sidebar { width:var(--sidebar-w); background:#2d3436; color:white; position:fixed; top:0; left:0; height:100vh; overflow-y:auto; z-index:100; display:flex; flex-direction:column; }
+    .sidebar-brand { padding:25px 20px; border-bottom:1px solid rgba(255,255,255,0.1); }
+    .sidebar-brand h4 { font-family:'Fredoka One',cursive; font-size:1.5rem; color:var(--primary); margin:0; }
+    .sidebar-brand p { font-size:0.8rem; color:#aaa; margin:0; }
+    .nav-section-title { padding:15px 20px 5px; font-size:0.7rem; text-transform:uppercase; letter-spacing:1.5px; color:#666; font-weight:800; }
+    .sidebar-link { display:flex; align-items:center; gap:12px; padding:12px 20px; color:#bbb; text-decoration:none; font-weight:700; font-size:0.92rem; border-radius:12px; margin:2px 10px; transition:all 0.2s; }
+    .sidebar-link:hover,.sidebar-link.active { background:rgba(255,107,107,0.15); color:white; }
+    .sidebar-link.active { background:var(--primary); }
+    .sidebar-logout { margin-top:auto; padding:20px; border-top:1px solid rgba(255,255,255,0.1); }
+    .btn-logout { width:100%; background:rgba(255,107,107,0.15); color:#ff6b6b; border:1px solid rgba(255,107,107,0.3); border-radius:12px; padding:10px; font-family:'Nunito',sans-serif; font-weight:800; cursor:pointer; transition:all 0.2s; }
+    .btn-logout:hover { background:var(--primary); color:white; }
+    .main-content { margin-left:var(--sidebar-w); flex:1; }
+    .topbar { background:white; padding:15px 30px; display:flex; align-items:center; justify-content:space-between; box-shadow:0 2px 10px rgba(0,0,0,0.06); position:sticky; top:0; z-index:90; }
+    .topbar h5 { font-family:'Fredoka One',cursive; font-size:1.4rem; color:#2d3436; margin:0; }
+    .user-chip { display:flex; align-items:center; gap:10px; background:#fff5f5; padding:8px 15px; border-radius:25px; font-weight:700; font-size:0.9rem; color:var(--primary); cursor:pointer; border:none; }
+    .user-menu { position:relative; }
+    .user-dropdown { position:absolute; right:0; top:calc(100% + 8px); background:white; border-radius:12px; box-shadow:0 8px 30px rgba(0,0,0,0.08); padding:8px; display:none; min-width:160px; z-index:200; }
+    .user-dropdown.show { display:block; }
+    .btn-logout-small { width:100%; background:transparent; color:#ff6b6b; border:1px solid rgba(255,107,107,0.15); border-radius:10px; padding:8px 10px; font-weight:800; cursor:pointer; }
+    .btn-logout-small:hover { background:#ff6b6b; color:white; }
+    .avatar { width:36px; height:36px; background:linear-gradient(135deg,var(--primary),#ff9ff3); border-radius:50%; display:flex; align-items:center; justify-content:center; color:white; font-weight:800; font-size:0.9rem; }
+    .page-body { padding:25px 30px; }
+
+    /* ── Page Header ── */
+    .page-header { background:linear-gradient(135deg,#e8f4ff,#d6eaf8); border-radius:20px; padding:25px 30px; margin-bottom:25px; display:flex; align-items:center; gap:20px; }
+    .page-header .icon { font-size:3.5rem; }
+    .page-header h3 { font-family:'Fredoka One',cursive; font-size:1.7rem; color:#2d3436; margin:0; }
+    .page-header p { color:#888; margin:0; font-size:0.95rem; }
+
+    /* ── Form Card ── */
+    .form-card { background:white; border-radius:20px; padding:28px; box-shadow:0 3px 15px rgba(0,0,0,0.07); margin-bottom:20px; }
+    .form-card-title { font-family:'Fredoka One',cursive; font-size:1.15rem; color:#2d3436; margin-bottom:18px; padding-bottom:10px; border-bottom:2px solid #f5f5f5; display:flex; align-items:center; gap:8px; }
+    .form-label { font-weight:700; color:#555; font-size:0.88rem; margin-bottom:5px; }
+    .form-control,.form-select { border:2px solid #f0f0f0; border-radius:12px; padding:11px 15px; font-family:'Nunito',sans-serif; font-size:0.93rem; transition:border-color 0.3s; background:#fafafa; }
+    .form-control:focus,.form-select:focus { border-color:var(--primary); box-shadow:0 0 0 3px rgba(255,107,107,0.12); background:white; outline:none; }
+
+    /* ── Vet Cards — clickable selection ── */
+    .vet-grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(180px,1fr)); gap:12px; }
+
+    .vet-card {
+      border: 2px solid #f0f0f0;
+      border-radius: 16px;
+      padding: 16px;
+      cursor: pointer;
+      transition: all 0.2s;
+      background: white;
+      text-align: center;
+    }
+
+    .vet-card:hover { border-color: #48dbfb; background: #e8f8ff; }
+
+    /* Highlighted when selected (JS adds this class) */
+    .vet-card.selected {
+      border-color: #48dbfb;
+      background: #e8f8ff;
+      box-shadow: 0 4px 15px rgba(72,219,251,0.3);
+    }
+
+    .vet-emoji { font-size:2.2rem; display:block; margin-bottom:8px; }
+    .vet-name { font-weight:800; font-size:0.92rem; color:#2d3436; }
+    .vet-spec { font-size:0.78rem; color:#888; margin-top:3px; }
+    .vet-avail { font-size:0.75rem; color:#00b894; font-weight:700; margin-top:5px; }
+
+    /* Hidden radio input — vet-card click sets its value via JS */
+    #selectedVetId { display:none; }
+
+    /* ── Time Slot Buttons ── */
+    .time-slots { display:flex; flex-wrap:wrap; gap:10px; }
+
+    .time-slot {
+      padding: 8px 18px;
+      border: 2px solid #f0f0f0;
+      border-radius: 25px;
+      cursor: pointer;
+      font-weight:700;
+      font-size: 0.85rem;
+      color: #555;
+      background: white;
+      transition: all 0.2s;
+    }
+
+    .time-slot:hover { border-color: var(--primary); color: var(--primary); }
+    .time-slot.selected { background: var(--primary); color: white; border-color: var(--primary); }
+    .time-slot.booked { background: #f5f5f5; color: #ccc; cursor: not-allowed; border-color: #eee; text-decoration: line-through; }
+
+    /* ── Submit Button ── */
+    .btn-submit { background:linear-gradient(135deg,#48dbfb,#0abde3); color:white; border:none; padding:14px 40px; border-radius:14px; font-family:'Nunito',sans-serif; font-size:1rem; font-weight:800; cursor:pointer; transition:transform 0.2s,box-shadow 0.2s; box-shadow:0 6px 20px rgba(72,219,251,0.35); }
+    .btn-submit:hover { transform:translateY(-2px); box-shadow:0 10px 30px rgba(72,219,251,0.45); }
+    .btn-submit:disabled { background:#ccc; box-shadow:none; cursor:not-allowed; transform:none; }
+
+    /* ── Booking Summary Card (right panel) ── */
+    .summary-card { background:white; border-radius:20px; padding:25px; box-shadow:0 3px 15px rgba(0,0,0,0.07); position:sticky; top:90px; /* stays visible while scrolling */ }
+    .summary-card h5 { font-family:'Fredoka One',cursive; font-size:1.2rem; margin-bottom:18px; }
+    .summary-row { display:flex; justify-content:space-between; padding:10px 0; border-bottom:1px solid #f5f5f5; font-size:0.9rem; }
+    .summary-row:last-child { border-bottom:none; }
+    .summary-row .label { color:#888; font-weight:700; }
+    .summary-row .value { font-weight:800; color:#2d3436; }
+
+    /* ── Past Appointments Table ── */
+    .appt-table { width:100%; border-collapse:collapse; }
+    .appt-table th { background:#f8f9fa; padding:10px 14px; text-align:left; font-size:0.82rem; color:#888; font-weight:800; text-transform:uppercase; letter-spacing:0.5px; }
+    .appt-table td { padding:12px 14px; border-bottom:1px solid #f5f5f5; font-size:0.88rem; }
+    .appt-table tr:hover td { background:#fafafa; }
+
+    .status-badge { padding:3px 12px; border-radius:20px; font-size:0.78rem; font-weight:700; }
+    .status-pending   { background:#fef3c7; color:#92400e; }
+    .status-confirmed { background:#d1fae5; color:#065f46; }
+    .status-completed { background:#e0e7ff; color:#3730a3; }
+    .status-cancelled { background:#fee2e2; color:#991b1b; }
+
+    /* ── Msg box ── */
+    .msg-box { border-radius:12px; padding:12px 16px; margin-bottom:15px; font-weight:700; font-size:0.9rem; display:none; }
+    .msg-success { background:#d1fae5; color:#065f46; border:1.5px solid #6ee7b7; display:block; }
+    .msg-error   { background:#fee2e2; color:#991b1b; border:1.5px solid #fca5a5; display:block; }
+
+    @media(max-width:768px) {
+      .sidebar { transform:translateX(-100%); }
+      .sidebar.open { transform:translateX(0); }
+      .main-content { margin-left:0; }
+      .page-body { padding:15px; }
+    }
+  </style>
+  <link rel="stylesheet" href="shared-ui.css">
+  </head>
+<body>
+<div class="layout">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-brand">
+      <h4>🐾 PawCare</h4>
+      <p>Hello, <span id="sidebarName">User</span> 👋</p>
+    </div>
+    <nav style="padding:10px 0;flex:1">
+      <div class="nav-section-title">Main</div>
+      <a href="dashboard.html"        class="sidebar-link"><span>📊</span> Dashboard</a>
+      <a href="pet-register.html"     class="sidebar-link"><span>🐾</span> My Pets</a>
+      <a href="book-appointment.html" class="sidebar-link active"><span>🩺</span> Appointments</a>
+      <a href="medical-history.html"  class="sidebar-link"><span>📋</span> Medical History</a>
+      <div class="nav-section-title" style="margin-top:10px">Services</div>
+      <a href="grooming.html"    class="sidebar-link"><span>✂️</span> Grooming</a>
+      <a href="boarding.html"    class="sidebar-link"><span>🏡</span> Boarding</a>
+      <a href="vaccination.html" class="sidebar-link"><span>💉</span> Vaccination</a>
+      <a href="shop.html"        class="sidebar-link"><span>🛍️</span> Pet Shop</a>
+      <a href="adoption.html"    class="sidebar-link"><span>❤️</span> Adoption</a>
+      <div class="nav-section-title" style="margin-top:10px">Billing</div>
+      <a href="bill.html"    class="sidebar-link"><span>🧾</span> Bills</a>
+      <div class="nav-section-title" style="margin-top:10px">Other</div>
+      <a href="feedback.html" class="sidebar-link"><span>⭐</span> Feedback</a>
+    </nav>
+  </aside>
+
+  <!-- MAIN -->
+  <div class="main-content">
+    <div class="topbar">
+      
+      <h5>🩺 Book Appointment</h5>
+      <div class="user-menu">
+        <button id="userBtn" class="user-chip" onclick="toggleUserMenu(event)"><div class="avatar" id="avatarInitial">U</div><span id="topbarName">User</span></button>
+        <div id="userMenu" class="user-dropdown" role="menu" aria-hidden="true">
+          <button class="btn-logout-small" onclick="logout()">🚪 Logout</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="page-body">
+
+      <!-- Page header -->
+      <div class="page-header">
+        <div class="icon">🩺</div>
+        <div>
+          <h3>Book a Vet Appointment</h3>
+          <p>Choose your pet, pick a vet, and select a time slot</p>
+        </div>
+      </div>
+
+      <div class="row g-4">
+
+        <!-- LEFT: Booking Form -->
+        <div class="col-lg-8">
+          <div id="msgBox" class="msg-box"></div>
+
+          <!-- =============================================
+               APPOINTMENT BOOKING FORM
+          ============================================= -->
+          <form id="appointmentForm" onsubmit="bookAppointment(event)">
+
+            <!-- Step 1: Select Your Pet -->
+            <div class="form-card">
+              <div class="form-card-title">🐾 Step 1: Select Your Pet</div>
+              <div class="mb-3">
+                <label class="form-label">Which pet needs the appointment? *</label>
+                <!-- Populated by JavaScript loadUserPets() -->
+                <select class="form-select" id="petSelect" required onchange="updateSummary()">
+                  <option value="">-- Select your pet --</option>
+                  <!-- Options added dynamically by JS -->
+                </select>
+              </div>
+              <div class="mb-0">
+                <label class="form-label">Reason for Visit *</label>
+                <select class="form-select" id="reason" required onchange="updateSummary()">
+                  <option value="">-- Select reason --</option>
+                  <option value="General Checkup">🩺 General Checkup</option>
+                  <option value="Vaccination">💉 Vaccination</option>
+                  <option value="Dental Care">🦷 Dental Care</option>
+                  <option value="Skin/Coat Issue">🐾 Skin / Coat Issue</option>
+                  <option value="Digestive Issue">🤒 Digestive Issue</option>
+                  <option value="Eye/Ear Problem">👁️ Eye / Ear Problem</option>
+                  <option value="Surgery">🏥 Surgery</option>
+                  <option value="Emergency">🚨 Emergency</option>
+                  <option value="Other">💬 Other</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Step 2: Choose a Vet -->
+            <div class="form-card">
+              <div class="form-card-title">👨‍⚕️ Step 2: Choose a Vet</div>
+              <!-- Hidden input stores the selected vet's ID -->
+              <!-- JS sets this value when a vet card is clicked -->
+              <input type="hidden" id="selectedVetId" required>
+              <!-- Vet cards loaded here by JavaScript loadVets() -->
+              <div class="vet-grid" id="vetGrid">
+                <!-- Skeleton loading cards while vets load -->
+                <div style="height:130px;border-radius:16px;background:linear-gradient(90deg,#f0f0f0 25%,#e8e8e8 50%,#f0f0f0 75%);background-size:200% 100%;animation:shimmer 1.5s infinite"></div>
+                <div style="height:130px;border-radius:16px;background:linear-gradient(90deg,#f0f0f0 25%,#e8e8e8 50%,#f0f0f0 75%);background-size:200% 100%;animation:shimmer 1.5s infinite"></div>
+                <div style="height:130px;border-radius:16px;background:linear-gradient(90deg,#f0f0f0 25%,#e8e8e8 50%,#f0f0f0 75%);background-size:200% 100%;animation:shimmer 1.5s infinite"></div>
+              </div>
+              <style>@keyframes shimmer{from{background-position:200% 0}to{background-position:-200% 0}}</style>
+            </div>
+
+            <!-- Step 3: Pick Date & Time -->
+            <div class="form-card">
+              <div class="form-card-title">📅 Step 3: Pick Date & Time</div>
+              <div class="row g-3 mb-4">
+                <div class="col-md-6">
+                  <label class="form-label">Appointment Date *</label>
+                  <!-- min set by JS to today's date — can't book in the past -->
+                  <input type="date" class="form-control" id="apptDate" required onchange="updateSummary()">
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label">Preferred Time *</label>
+                  <!-- Hidden input — value set when user clicks a time slot button -->
+                  <input type="hidden" id="apptTime" required>
+                  <!-- Time slot buttons: clicking selects the time -->
+                  <div class="time-slots" id="timeSlots">
+                    <button type="button" class="time-slot" onclick="selectTime(this,'09:00')">9:00 AM</button>
+                    <button type="button" class="time-slot" onclick="selectTime(this,'10:00')">10:00 AM</button>
+                    <button type="button" class="time-slot" onclick="selectTime(this,'11:00')">11:00 AM</button>
+                    <button type="button" class="time-slot" onclick="selectTime(this,'12:00')">12:00 PM</button>
+                    <button type="button" class="time-slot" onclick="selectTime(this,'14:00')">2:00 PM</button>
+                    <button type="button" class="time-slot" onclick="selectTime(this,'15:00')">3:00 PM</button>
+                    <button type="button" class="time-slot" onclick="selectTime(this,'16:00')">4:00 PM</button>
+                    <button type="button" class="time-slot" onclick="selectTime(this,'17:00')">5:00 PM</button>
+                  </div>
+                </div>
+              </div>
+              <div>
+                <label class="form-label">Additional Notes</label>
+                <textarea class="form-control" id="notes" rows="2" placeholder="Any specific symptoms or concerns..."></textarea>
+              </div>
+            </div>
+
+            <button type="submit" class="btn-submit" id="submitBtn">
+              Confirm Appointment 🩺
+            </button>
+          </form>
+
+          <!-- Past Appointments Table -->
+          <div class="form-card mt-4">
+            <div class="form-card-title">📋 Your Past Appointments</div>
+            <div style="overflow-x:auto">
+              <table class="appt-table" id="pastApptsTable">
+                <thead>
+                  <tr>
+                    <th>Pet</th><th>Vet</th><th>Date</th><th>Reason</th><th>Status</th><th>Action</th>
+                  </tr>
+                </thead>
+                <!-- Rows added by JavaScript loadPastAppointments() -->
+                <tbody id="pastApptsBody">
+                  <tr><td colspan="6" style="text-align:center;color:#aaa;padding:20px">Loading appointments...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+        </div><!-- end col-lg-8 -->
+
+        <!-- RIGHT: Booking Summary -->
+        <div class="col-lg-4">
+          <div class="summary-card">
+            <h5>📋 Booking Summary</h5>
+            <div class="summary-row">
+              <span class="label">🐾 Pet</span>
+              <span class="value" id="sumPet">Not selected</span>
+            </div>
+            <div class="summary-row">
+              <span class="label">👨‍⚕️ Vet</span>
+              <span class="value" id="sumVet">Not selected</span>
+            </div>
+            <div class="summary-row">
+              <span class="label">📅 Date</span>
+              <span class="value" id="sumDate">Not selected</span>
+            </div>
+            <div class="summary-row">
+              <span class="label">🕐 Time</span>
+              <span class="value" id="sumTime">Not selected</span>
+            </div>
+            <div class="summary-row">
+              <span class="label">🩺 Reason</span>
+              <span class="value" id="sumReason">Not selected</span>
+            </div>
+            <div class="summary-row" style="border-bottom:none">
+              <span class="label">💰 Consult Fee</span>
+              <span class="value" style="color:#ff6b6b" id="sumFee">₹300</span>
+            </div>
+
+            <!-- Info box -->
+            <div style="background:#e8f8ff;border-radius:12px;padding:14px;margin-top:15px;font-size:0.83rem;color:#0abde3">
+              <strong>ℹ️ What happens next?</strong><br>
+              After booking, you'll see the appointment under "Past Appointments". The vet will confirm it. After your visit, a prescription and bill will be generated.
+            </div>
+          </div>
+        </div>
+
+      </div><!-- end row -->
+    </div><!-- end page-body -->
+  </div><!-- end main-content -->
+</div><!-- end layout -->
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+  // Stores the currently selected vet's name (for summary display)
+  let selectedVetName = 'Not selected';
+
+  // ============================================
+  // ON PAGE LOAD
+  // ============================================
+  window.addEventListener('load', () => {
+    if (localStorage.getItem('userRole') === 'ADMIN') {
+      window.location.href = 'admin-products.html#appointments';
+      return;
+    }
+
+    const name = localStorage.getItem('userName') || 'Guest';
+    document.getElementById('sidebarName').textContent   = name;
+    document.getElementById('topbarName').textContent    = name;
+    document.getElementById('avatarInitial').textContent = name.charAt(0).toUpperCase();
+    adjustSidebarDashboardLink();
+
+    // Set minimum date to today (can't book past appointments)
+    const today = new Date().toISOString().split('T')[0];
+    document.getElementById('apptDate').min = today;
+
+    // Load pets, vets, and past appointments from backend
+    if (localStorage.getItem('isLoggedIn')) {
+      loadUserPets();
+      loadVets();
+      loadPastAppointments();
+    }
+  });
+
+  // ============================================
+  // Function: loadUserPets
+  // Fetches user's pets and fills the pet dropdown
+  // API: GET /api/pets/user/{userId}
+  // ============================================
+  async function loadUserPets() {
+    const userId = localStorage.getItem('userId');
+    try {
+      const res  = await fetch(`http://localhost:8080/api/pets/user/${userId}`);
+      const pets = await res.json();
+      const sel  = document.getElementById('petSelect');
+
+      if (pets.length === 0) {
+        sel.innerHTML = '<option value="">-- No pets found. Register a pet first --</option>';
+        return;
+      }
+
+      // Add each pet as an option in the dropdown
+      const petEmojis = { dog:'🐶', cat:'🐱', rabbit:'🐰', bird:'🦜', fish:'🐠', hamster:'🐹' };
+      pets.forEach(p => {
+        const emoji = petEmojis[p.species?.toLowerCase()] || '🐾';
+        sel.innerHTML += `<option value="${p.id}" data-name="${p.name}">${emoji} ${p.name} (${p.species})</option>`;
+      });
+
+      // If pet ID was passed from pet-register page, pre-select it
+      const lastPetId = localStorage.getItem('lastPetId');
+      if (lastPetId) sel.value = lastPetId;
+
+    } catch (e) {
+      // Fallback: show a sample option so UI looks right during development
+      document.getElementById('petSelect').innerHTML = `
+        <option value="">-- Backend not running --</option>
+        <option value="1">🐶 Buddy (Dog)</option>`;
+    }
+  }
+
+  // ============================================
+  // Function: loadVets
+  // Fetches all registered vets and shows them as
+  // clickable cards
+  // API: GET /api/vets
+  // ============================================
+  async function loadVets() {
+    const grid = document.getElementById('vetGrid');
+    try {
+      const res  = await fetch('http://localhost:8080/api/vets');
+      const vets = await res.json();
+
+      grid.innerHTML = '';
+      if (vets.length === 0) {
+        const role = localStorage.getItem('userRole');
+        if (role === 'ADMIN') {
+          grid.innerHTML = '<div style="color:#888;padding:20px;text-align:center;">No vets available. <a href="vet-register.html" style="color:var(--primary);font-weight:700;">Register a vet</a> to continue.</div>';
+        } else {
+          grid.innerHTML = '<div style="color:#888;padding:20px;text-align:center;">No vets available. Please contact an administrator to add veterinarians.</div>';
+        }
+        return;
+      }
+
+      vets.forEach(v => {
+        const card = document.createElement('div');
+        card.className = 'vet-card';
+        // data-vetid stores the ID so we can retrieve it on click
+        card.setAttribute('data-vetid',   v.id);
+        card.setAttribute('data-vetname', v.name);
+        card.innerHTML = `
+          <span class="vet-emoji">👨‍⚕️</span>
+          <div class="vet-name">Dr. ${v.name}</div>
+          <div class="vet-spec">${v.specialization || 'General'}</div>
+          <div class="vet-avail">✅ Available</div>`;
+        // Click selects this vet
+        card.onclick = () => selectVet(card, v.id, v.name);
+        grid.appendChild(card);
+
+        // if user just registered this vet, auto-select it
+        const lastId = localStorage.getItem('lastVetId');
+        if (lastId && parseInt(lastId) === v.id) {
+          selectVet(card, v.id, v.name);
+          // clear stored id so it doesn't auto-select next time
+          localStorage.removeItem('lastVetId');
+          localStorage.removeItem('lastVetName');
+        }
+      });
+
+    } catch (e) {
+      // Fallback sample vets for development without backend
+      grid.innerHTML = `
+        <div class="vet-card" onclick="selectVet(this,1,'Dr. Priya Sharma')">
+          <span class="vet-emoji">👩‍⚕️</span><div class="vet-name">Dr. Priya Sharma</div>
+          <div class="vet-spec">Small Animals</div><div class="vet-avail">✅ Available</div>
+        </div>
+        <div class="vet-card" onclick="selectVet(this,2,'Dr. Rajan Mehta')">
+          <span class="vet-emoji">👨‍⚕️</span><div class="vet-name">Dr. Rajan Mehta</div>
+          <div class="vet-spec">Surgery</div><div class="vet-avail">✅ Available</div>
+        </div>
+        <div class="vet-card" onclick="selectVet(this,3,'Dr. Anita Patel')">
+          <span class="vet-emoji">👩‍⚕️</span><div class="vet-name">Dr. Anita Patel</div>
+          <div class="vet-spec">Dermatology</div><div class="vet-avail">✅ Available</div>
+        </div>`;
+    }
+  }
+
+  // ============================================
+  // Function: selectVet
+  // Highlights the clicked vet card and stores
+  // the vet ID in the hidden input field
+  // ============================================
+  function selectVet(card, vetId, vetName) {
+    // Remove 'selected' from all vet cards first
+    document.querySelectorAll('.vet-card').forEach(c => c.classList.remove('selected'));
+    // Add 'selected' to the clicked card
+    card.classList.add('selected');
+    // Store vet ID in the hidden input (sent to backend with the form)
+    document.getElementById('selectedVetId').value = vetId;
+    selectedVetName = 'Dr. ' + vetName;
+    updateSummary();
+  }
+
+  // ============================================
+  // Function: selectTime
+  // Highlights the clicked time slot button
+  // Stores the time value in the hidden input
+  // ============================================
+  function selectTime(btn, time) {
+    // Remove 'selected' from all time buttons
+    document.querySelectorAll('.time-slot').forEach(b => b.classList.remove('selected'));
+    btn.classList.add('selected');
+    // Store selected time (e.g. "09:00") in hidden input
+    document.getElementById('apptTime').value = time;
+    updateSummary();
+  }
+
+  // ============================================
+  // Function: updateSummary
+  // Updates the right-side summary card whenever
+  // user makes a selection in the form
+  // ============================================
+  function updateSummary() {
+    const petSel = document.getElementById('petSelect');
+    const petName = petSel.options[petSel.selectedIndex]?.dataset.name || 'Not selected';
+    const date   = document.getElementById('apptDate').value;
+    const time   = document.getElementById('apptTime').value;
+    const reason = document.getElementById('reason').value;
+
+    document.getElementById('sumPet').textContent    = petName;
+    document.getElementById('sumVet').textContent    = selectedVetName;
+    document.getElementById('sumDate').textContent   = date ? new Date(date).toLocaleDateString('en-IN') : 'Not selected';
+    document.getElementById('sumTime').textContent   = time || 'Not selected';
+    document.getElementById('sumReason').textContent = reason || 'Not selected';
+  }
+
+  // ============================================
+  // Function: bookAppointment
+  // Called on form submit
+  // Sends booking data to Spring Boot backend
+  // API: POST /api/appointments
+  // ============================================
+  async function bookAppointment(event) {
+    event.preventDefault();
+    if (!localStorage.getItem('isLoggedIn')) { showMsg('❌ Please log in to book an appointment.', 'error'); setTimeout(() => window.location.href='login.html', 1200); return; }
+
+    // Validate vet was selected (the hidden input must have a value)
+    if (!document.getElementById('selectedVetId').value) {
+      showMsg('❌ Please select a vet!', 'error'); return;
+    }
+    if (!document.getElementById('apptTime').value) {
+      showMsg('❌ Please select a time slot!', 'error'); return;
+    }
+
+    const petSel = document.getElementById('petSelect');
+
+    // Build the appointment data object
+    const apptData = {
+      petId:           parseInt(petSel.value),
+      vetId:           parseInt(document.getElementById('selectedVetId').value),
+      userId:          parseInt(localStorage.getItem('userId')),
+      appointmentDate: document.getElementById('apptDate').value,
+      appointmentTime: document.getElementById('apptTime').value,
+      reason:          document.getElementById('reason').value,
+      notes:           document.getElementById('notes').value,
+      status:          'Pending'       // default status when first booked
+    };
+
+    const btn = document.getElementById('submitBtn');
+    btn.textContent = 'Booking... ⏳'; btn.disabled = true;
+
+    try {
+      const res    = await fetch('http://localhost:8080/api/appointments', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(apptData)
+      });
+      const result = await res.json();
+
+      if (res.ok) {
+        // Save appointment ID so prescription page can link to it
+        localStorage.setItem('lastAppointmentId', result.id);
+        showMsg('🎉 Appointment booked! Redirecting to medical history...', 'success');
+        setTimeout(() => { window.location.href = 'medical-history.html'; }, 2000);
+      } else {
+        showMsg('❌ ' + (result.message || 'Booking failed'), 'error');
+        btn.textContent = 'Confirm Appointment 🩺'; btn.disabled = false;
+      }
+    } catch (e) {
+      showMsg('⚠️ Cannot connect to server. Is Spring Boot running on port 8080?', 'error');
+      btn.textContent = 'Confirm Appointment 🩺'; btn.disabled = false;
+    }
+  }
+
+  // ============================================
+  // Function: loadPastAppointments
+  // Fills the table at the bottom of the page
+  // API: GET /api/appointments/user/{userId}
+  // ============================================
+  async function loadPastAppointments() {
+    const userId = localStorage.getItem('userId');
+    const tbody  = document.getElementById('pastApptsBody');
+    try {
+      const [apptRes, billsRes] = await Promise.all([
+        fetch(`http://localhost:8080/api/appointments/user/${userId}`),
+        fetch(`http://localhost:8080/api/bills/user/${userId}`)
+      ]);
+      const apts  = await apptRes.json();
+      const bills = await billsRes.json();
+      const pendingAppointmentBills = new Map(
+        bills
+          .filter(b => b.serviceType === 'Vet Appointment' && b.status === 'Pending' && b.appointmentId)
+          .map(b => [String(b.appointmentId), b])
+      );
+      if (apts.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;color:#aaa;padding:20px">No appointments yet</td></tr>';
+        return;
+      }
+      tbody.innerHTML = apts.map(a => {
+        const pendingBill = pendingAppointmentBills.get(String(a.id));
+        let actionHtml = '';
+
+        if (a.status === 'Confirmed') {
+          if (pendingBill) {
+            actionHtml = `<button onclick="payRequestBill(${pendingBill.id},${pendingBill.amount},'Vet Appointment')" style="background:#00b894;color:white;border:none;border-radius:9px;padding:6px 12px;font-weight:800;font-size:0.8rem;cursor:pointer">Pay Now →</button>`;
+          } else {
+            actionHtml = `<span style="color:#00b894;font-weight:800;font-size:0.85rem">✓ Paid</span>`;
+          }
+        } else {
+          actionHtml = `<span style="color:#888;font-weight:700;font-size:0.82rem">Awaiting Confirmation</span>`;
+        }
+        return `
+          <tr>
+            <td>🐾 ${a.petName  || 'Pet'}</td>
+            <td>👨‍⚕️ Dr. ${a.vetName || 'Vet'}</td>
+            <td>${new Date(a.appointmentDate).toLocaleDateString('en-IN')}</td>
+            <td>${a.reason}</td>
+            <td><span class="status-badge status-${a.status.toLowerCase()}">${a.status}</span></td>
+            <td>${actionHtml}</td>
+          </tr>`;
+      }).join('');
+    } catch (e) {
+      tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;color:#aaa;padding:20px">Start backend to see appointments</td></tr>';
+    }
+  }
+
+  function payRequestBill(billId, amount, serviceType) {
+    localStorage.setItem('payBillId', billId);
+    localStorage.setItem('payAmount', amount);
+    localStorage.setItem('payServiceType', serviceType);
+    window.location.href = 'payment.html';
+  }
+
+  function showMsg(text, type) {
+    const b = document.getElementById('msgBox');
+    b.textContent = text; b.className = `msg-box msg-${type}`;
+    b.scrollIntoView({ behavior:'smooth', block:'nearest' });
+  }
+
+  function adjustSidebarDashboardLink() {
+    if (!localStorage.getItem('isLoggedIn')) {
+      document.querySelectorAll('a.sidebar-link[href="dashboard.html"]').forEach(link => link.href = 'index.html');
+    }
+  }
+
+  function logout() { localStorage.clear(); window.location.href = 'login.html'; }
+</script>
+<script>
+  function toggleUserMenu(e) { e.stopPropagation(); const m = document.getElementById('userMenu'); if (!m) return; m.classList.toggle('show'); m.setAttribute('aria-hidden', String(!m.classList.contains('show'))); }
+  document.addEventListener('click', function(ev){ const m=document.getElementById('userMenu'); const btn=document.getElementById('userBtn'); if(!m) return; if(m.classList.contains('show')) { if(ev.target!==m && !m.contains(ev.target) && ev.target!==btn && !btn.contains(ev.target)) { m.classList.remove('show'); m.setAttribute('aria-hidden','true'); } } });
+</script>
+  <script src="shared-ui.js"></script>
+</body>
+</html>

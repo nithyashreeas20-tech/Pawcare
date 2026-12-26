@@ -1,0 +1,1841 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Panel - PawCare 🐾</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <style>
+    * { margin:0; padding:0; box-sizing:border-box; }
+    body { font-family:'Nunito',sans-serif; background:#f4f6fb; color:#2d3436; }
+    :root { --primary:#ff6b6b; --admin:#6c5ce7; --sidebar-w:260px; }
+
+    .layout { display:flex; min-height:100vh; }
+    .sidebar { width:var(--sidebar-w); background:#1a1a2e; color:white; position:fixed; top:0; left:0; height:100vh; overflow-y:auto; z-index:100; display:flex; flex-direction:column; transform:translateX(0); transition:transform 0.3s ease-in-out; }
+    .sidebar.closed { transform:translateX(-100%); }
+    .sidebar-brand { padding:25px 20px; border-bottom:1px solid rgba(255,255,255,0.1); }
+    .sidebar-brand h4 { font-family:'Fredoka One',cursive; font-size:1.5rem; color:#a29bfe; margin:0; }
+    .sidebar-brand p { font-size:0.75rem; color:#aaa; margin:4px 0 0; background:#6c5ce7; padding:2px 8px; border-radius:10px; display:inline-block; }
+    .nav-section-title { padding:15px 20px 5px; font-size:0.7rem; text-transform:uppercase; letter-spacing:1.5px; color:#555; font-weight:800; }
+    .sidebar-link { display:flex; align-items:center; gap:12px; padding:12px 20px; color:#bbb; text-decoration:none; font-weight:700; font-size:0.92rem; border-radius:12px; margin:2px 10px; transition:all 0.2s; }
+    .sidebar-link:hover,.sidebar-link.active { background:rgba(108,92,231,0.2); color:white; }
+    .sidebar-link.active { background:#6c5ce7; }
+
+    .main-content { margin-left:var(--sidebar-w); flex:1; transition:margin-left 0.3s ease-in-out; }
+    .main-content.expanded { margin-left:0; }
+    .topbar { background:white; padding:15px 30px; display:flex; align-items:center; justify-content:space-between; box-shadow:0 2px 10px rgba(0,0,0,0.06); position:sticky; top:0; z-index:90; }
+    .topbar-left { display:flex; align-items:center; gap:15px; }
+    .hamburger-btn { background:none; border:none; font-size:1.5rem; cursor:pointer; color:#2d3436; transition:color 0.2s; padding:5px; }
+    .hamburger-btn:hover { color:#6c5ce7; }
+    .topbar h5 { font-family:'Fredoka One',cursive; font-size:1.4rem; color:#2d3436; margin:0; }
+    .topbar-right { display:flex; align-items:center; gap:15px; position:relative; }
+    .admin-chip { background:#f0eeff; color:#6c5ce7; padding:6px 14px; border-radius:20px; font-size:0.82rem; font-weight:800; }
+    .admin-dropdown-btn { background:#f0eeff; color:#6c5ce7; border:none; padding:8px 16px; border-radius:20px; font-size:0.82rem; font-weight:800; cursor:pointer; transition:all 0.2s; display:flex; align-items:center; gap:8px; }
+    .admin-dropdown-btn:hover { background:#e0d1ff; transform:scale(1.05); }
+    .dropdown-menu { position:absolute; top:100%; right:0; background:white; border:1.5px solid #f0eeff; border-radius:12px; box-shadow:0 8px 24px rgba(0,0,0,0.12); min-width:150px; margin-top:8px; z-index:1001; display:none; overflow:hidden; }
+    .dropdown-menu.active { display:block; animation:dropdownSlide 0.2s ease-out; }
+    @keyframes dropdownSlide { from { opacity:0; transform:translateY(-10px); } to { opacity:1; transform:translateY(0); } }
+    .dropdown-item { padding:12px 16px; color:#2d3436; text-decoration:none; display:flex; align-items:center; gap:8px; font-weight:700; font-size:0.88rem; cursor:pointer; transition:all 0.2s; border:none; background:none; width:100%; text-align:left; }
+    .dropdown-item:hover { background:#f5f5f5; color:#6c5ce7; }
+    .dropdown-divider { height:1px; background:#f0f0f0; margin:8px 0; }
+    .page-body { padding:25px 30px; }
+
+    /* ── Admin stat cards ── */
+    .stat-card { background:white; border-radius:18px; padding:22px; box-shadow:0 3px 15px rgba(0,0,0,0.07); }
+    .stat-card .s-icon { font-size:2.5rem; margin-bottom:10px; display:block; }
+    .stat-card .s-num { font-family:'Fredoka One',cursive; font-size:2rem; }
+    .stat-card .s-label { font-size:0.82rem; color:#888; font-weight:700; margin-top:4px; }
+
+    /* ── Tabs ── */
+    .admin-tabs { display:flex; gap:8px; margin-bottom:22px; flex-wrap:wrap; }
+    .admin-tab { padding:10px 20px; border-radius:14px; cursor:pointer; font-weight:700; font-size:0.88rem; background:white; color:#888; border:2px solid #f0f0f0; transition:all 0.2s; }
+    .admin-tab:hover { border-color:#6c5ce7; color:#6c5ce7; }
+    .admin-tab.active { background:#6c5ce7; color:white; border-color:#6c5ce7; }
+
+    /* ── Tab panels ── */
+    .tab-panel { display:none; }
+    .tab-panel.active { display:block; }
+
+    /* ── Form card ── */
+    .form-card { background:white; border-radius:20px; padding:28px; box-shadow:0 3px 15px rgba(0,0,0,0.07); margin-bottom:20px; }
+    .form-card-title { font-family:'Fredoka One',cursive; font-size:1.15rem; color:#2d3436; margin-bottom:18px; padding-bottom:10px; border-bottom:2px solid #f5f5f5; }
+    .form-label { font-weight:700; color:#555; font-size:0.88rem; margin-bottom:5px; }
+    .form-control,.form-select { border:2px solid #f0f0f0; border-radius:12px; padding:11px 15px; font-family:'Nunito',sans-serif; font-size:0.93rem; transition:border-color 0.3s; background:#fafafa; }
+    .form-control:focus,.form-select:focus { border-color:#6c5ce7; box-shadow:0 0 0 3px rgba(108,92,231,0.12); background:white; outline:none; }
+
+    /* ── Data table ── */
+    .data-table { width:100%; border-collapse:collapse; }
+    .data-table th { background:#f8f9fa; padding:10px 14px; text-align:left; font-size:0.8rem; color:#888; font-weight:800; text-transform:uppercase; letter-spacing:0.5px; }
+    .data-table td { padding:12px 14px; border-bottom:1px solid #f5f5f5; font-size:0.88rem; vertical-align:middle; }
+    .data-table tr:hover td { background:#fafafa; }
+
+    .btn-del { background:#fee2e2; color:#c0392b; border:none; border-radius:8px; padding:5px 12px; font-size:0.8rem; font-weight:700; cursor:pointer; transition:all 0.2s; }
+    .btn-del:hover { background:#c0392b; color:white; }
+    .btn-edit { background:#e0e7ff; color:#3730a3; border:none; border-radius:8px; padding:5px 12px; font-size:0.8rem; font-weight:700; cursor:pointer; margin-right:5px; }
+
+    .btn-submit { background:linear-gradient(135deg,#a29bfe,#6c5ce7); color:white; border:none; padding:12px 30px; border-radius:12px; font-family:'Nunito',sans-serif; font-size:0.95rem; font-weight:800; cursor:pointer; box-shadow:0 5px 18px rgba(108,92,231,0.4); transition:all 0.2s; }
+    .btn-submit:hover { transform:translateY(-2px); }
+    .medicine-row { background:#fafafa; border:2px solid #f0f0f0; border-radius:14px; padding:15px; margin-bottom:12px; position:relative; }
+    .btn-add-med { background:#f0eeff; color:#6c5ce7; border:2px dashed #6c5ce7; border-radius:12px; padding:10px 18px; font-family:'Nunito',sans-serif; font-weight:800; cursor:pointer; width:100%; }
+
+    .badge-active   { background:#d1fae5; color:#065f46; padding:3px 10px; border-radius:12px; font-size:0.78rem; font-weight:700; }
+    .badge-inactive { background:#fee2e2; color:#991b1b; padding:3px 10px; border-radius:12px; font-size:0.78rem; font-weight:700; }
+    .badge-paid     { background:#d1fae5; color:#065f46; padding:3px 10px; border-radius:12px; font-size:0.78rem; font-weight:700; }
+    .badge-pending  { background:#fef3c7; color:#b45309; padding:3px 10px; border-radius:12px; font-size:0.78rem; font-weight:700; }
+    .badge-cancelled { background:#fee2e2; color:#991b1b; padding:3px 10px; border-radius:12px; font-size:0.78rem; font-weight:700; }
+
+    .msg-box { border-radius:12px; padding:12px 16px; margin-bottom:15px; font-weight:700; font-size:0.9rem; display:none; }
+    .msg-success { background:#d1fae5; color:#065f46; border:1.5px solid #6ee7b7; display:block; }
+    .msg-error   { background:#fee2e2; color:#991b1b; border:1.5px solid #fca5a5; display:block; }
+
+    /* ── CUSTOM CONFIRMATION DIALOG MODAL ── */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.5);
+      z-index: 1000;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal-overlay.active {
+      display: flex;
+    }
+
+    .modal-dialog {
+      background: white;
+      border-radius: 20px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+      max-width: 420px;
+      width: 90%;
+      animation: slideUp 0.3s ease-out;
+      overflow: hidden;
+    }
+
+    @keyframes slideUp {
+      from {
+        transform: translateY(40px);
+        opacity: 0;
+      }
+      to {
+        transform: translateY(0);
+        opacity: 1;
+      }
+    }
+
+    .modal-header {
+      background: linear-gradient(135deg, #6c5ce7, #a29bfe);
+      color: white;
+      padding: 25px 25px 20px;
+      border-bottom: none;
+    }
+
+    .modal-header h5 {
+      font-family: 'Fredoka One', cursive;
+      font-size: 1.35rem;
+      margin: 0;
+      font-weight: 800;
+    }
+
+    .modal-body {
+      padding: 25px 25px 20px;
+      font-size: 0.95rem;
+      color: #555;
+      line-height: 1.6;
+    }
+
+    .modal-footer {
+      padding: 20px 25px 25px;
+      display: flex;
+      gap: 12px;
+      justify-content: flex-end;
+    }
+
+    .btn-modal-cancel {
+      background: #f0f0f0;
+      color: #2d3436;
+      border: 2px solid #e0e0e0;
+      padding: 12px 28px;
+      border-radius: 12px;
+      font-family: 'Nunito', sans-serif;
+      font-weight: 800;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .btn-modal-cancel:hover {
+      background: #e8e8e8;
+      border-color: #d0d0d0;
+    }
+
+    .btn-modal-confirm {
+      background: linear-gradient(135deg, #6c5ce7, #a29bfe);
+      color: white;
+      border: none;
+      padding: 12px 28px;
+      border-radius: 12px;
+      font-family: 'Nunito', sans-serif;
+      font-weight: 800;
+      font-size: 0.9rem;
+      cursor: pointer;
+      box-shadow: 0 6px 20px rgba(108, 92, 231, 0.3);
+      transition: all 0.2s;
+    }
+
+    .btn-modal-confirm:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 30px rgba(108, 92, 231, 0.4);
+    }
+
+
+
+    /* ── Vaccination admin tab ── */
+    .vacc-admin-header {
+      background: linear-gradient(135deg,#fff0f7,#ffe4f0);
+      border-radius: 20px;
+      padding: 24px 28px;
+      margin-bottom: 22px;
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      border: 1.5px solid #ffd6e8;
+    }
+    .vacc-admin-header .icon { font-size: 3rem; }
+    .vacc-admin-header h3 { font-family:'Fredoka One',cursive; margin:0; color:#2d3436; }
+    .vacc-admin-header p { margin:4px 0 0; color:#777; font-size:0.92rem; }
+    .vacc-record-card {
+      background:#fafafa;
+      border-left:4px solid #fd79a8;
+      border-radius:14px;
+      padding:14px 16px;
+      margin-bottom:10px;
+    }
+    .vacc-record-card strong { color:#2d3436; }
+    .vacc-record-card .meta { color:#666; font-size:0.84rem; margin-top:4px; }
+    .vacc-record-card .notes { color:#777; font-size:0.82rem; margin-top:6px; }
+
+    @media(max-width:768px) {
+      .sidebar { transform:translateX(-100%); }
+      .sidebar.open { transform:translateX(0); }
+      .main-content { margin-left:0; }
+      .main-content.expanded { margin-left:0; }
+      .page-body { padding:15px; }
+      .modal-dialog { max-width: 90%; }
+    }
+  </style>
+
+  <link rel="stylesheet" href="shared-ui.css">
+</head>
+<body>
+<div class="layout">
+
+  <!-- ADMIN SIDEBAR (dark purple theme) -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-brand">
+      <h4>🐾 PawCare</h4>
+      <p>🔑 ADMIN</p>
+    </div>
+    <nav style="padding:10px 0;flex:1">
+      <div class="nav-section-title">Admin</div>
+      <a href="admin-products.html" class="sidebar-link active"><span>📦</span> Products & Vets</a>
+      <a href="room-allotment.html" class="sidebar-link"><span>📋</span> Boarding Requests</a>
+      <a href="#" class="sidebar-link" onclick="openAdminTab('appointments'); return false;"><span>🩺</span> Appointments</a>
+      <a href="#" class="sidebar-link" onclick="openAdminTab('grooming-requests'); return false;"><span>✂️</span> Grooming Requests</a>
+      <a href="#" class="sidebar-link" onclick="openAdminTab('adoptions'); return false;"><span>❤️</span> Adoption Requests</a>
+    </nav>
+  </aside>
+
+  <div class="main-content">
+    <div class="topbar">
+      <div class="topbar-left">
+        <button class="hamburger-btn" id="hamburgerBtn" onclick="toggleSidebar()">☰</button>
+        <h5>📦 Admin Panel</h5>
+      </div>
+      <div class="topbar-right">
+        <button class="admin-dropdown-btn" onclick="toggleDropdown()" title="Admin Options">🔑 Administrator <span style="font-size:1rem">▼</span></button>
+        <div class="dropdown-menu" id="logoutDropdown">
+          <button class="dropdown-item" onclick="logout()">🚪 Logout</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="page-body">
+
+      <!-- Admin stat cards -->
+      <div class="row g-3 mb-4">
+        <div class="col-6 col-md-3">
+          <div class="stat-card">
+            <span class="s-icon">📦</span>
+            <div class="s-num" id="statProducts" style="color:#6c5ce7">0</div>
+            <div class="s-label">Total Products</div>
+          </div>
+        </div>
+        <div class="col-6 col-md-3">
+          <div class="stat-card">
+            <span class="s-icon">👨‍⚕️</span>
+            <div class="s-num" id="statVets" style="color:#00b894">0</div>
+            <div class="s-label">Active Vets</div>
+          </div>
+        </div>
+        <div class="col-6 col-md-3">
+          <div class="stat-card">
+            <span class="s-icon">👤</span>
+            <div class="s-num" id="statUsers" style="color:#ff6b6b">0</div>
+            <div class="s-label">Registered Users</div>
+          </div>
+        </div>
+        <div class="col-6 col-md-3">
+          <div class="stat-card">
+            <span class="s-icon">🧾</span>
+            <div class="s-num" id="statBills" style="color:#f39c12">0</div>
+            <div class="s-label">Pending Bills</div>
+          </div>
+        </div>
+      </div>
+
+      <div id="adminMsg" class="msg-box"></div>
+
+      <!-- Tab navigation -->
+      <div class="admin-tabs">
+        <div class="admin-tab active" onclick="showTab('products',this)">📦 Products</div>
+        <div class="admin-tab" onclick="showTab('adoptable-pets',this)">❤️ Adoptable Pets</div>
+        <div class="admin-tab" onclick="showTab('vets',this)">👨‍⚕️ Vets</div>
+        <div class="admin-tab" onclick="showTab('users',this)">👤 Users</div>
+        <div class="admin-tab" onclick="showTab('feedback',this)">⭐ Feedback</div>
+        <div class="admin-tab" onclick="showTab('bills',this)">🧾 Bills</div>
+        <div class="admin-tab" onclick="showTab('medical-records',this)">📋 Medical Records</div>
+        <div class="admin-tab" onclick="showTab('prescriptions',this)">💊 Prescriptions</div>
+        <div class="admin-tab" onclick="showTab('vaccinations',this)">💉 Vaccinations</div>
+      </div>
+
+      <!-- ========== TAB 1: PRODUCTS ========== -->
+      <div class="tab-panel active" id="tab-products">
+        <div class="row g-4">
+          <div class="col-lg-5">
+            <!-- Add Product Form -->
+            <div class="form-card">
+              <div class="form-card-title" id="productFormTitle">Add New Product</div>
+              <form id="productForm" onsubmit="addProduct(event)">
+                <input type="hidden" id="editingProductId">
+                <div class="mb-3">
+                  <label class="form-label">Product Name *</label>
+                  <input type="text" class="form-control" id="prodName" required placeholder="e.g. Royal Canin Dog Food">
+                </div>
+                <div class="mb-3">
+                  <label class="form-label">Category *</label>
+                  <select class="form-select" id="prodCategory" required>
+                    <option value="">-- Select --</option>
+                    <option value="Food">🍖 Food</option>
+                    <option value="Toys">🎾 Toys</option>
+                    <option value="Accessories">🦮 Accessories</option>
+                    <option value="Medicine">💊 Medicine</option>
+                    <option value="Grooming">✂️ Grooming</option>
+                  </select>
+                </div>
+                <div class="row g-2 mb-3">
+                  <div class="col-6">
+                    <label class="form-label">Price (₹) *</label>
+                    <input type="number" class="form-control" id="prodPrice" required min="1" placeholder="850">
+                  </div>
+                  <div class="col-6">
+                    <label class="form-label">Stock Qty *</label>
+                    <input type="number" class="form-control" id="prodStock" required min="0" placeholder="20">
+                  </div>
+                </div>
+                <div class="mb-3">
+                  <label class="form-label">Description</label>
+                  <textarea class="form-control" id="prodDesc" rows="2" placeholder="Short product description"></textarea>
+                </div>
+                <button type="submit" class="btn-submit" id="productSubmitBtn">Add Product</button>
+                <button type="button" class="btn-edit" id="cancelProductEditBtn" onclick="cancelProductEdit()" style="display:none;margin-left:8px;padding:12px 24px">Cancel</button>
+              </form>
+            </div>
+          </div>
+
+          <div class="col-lg-7">
+            <!-- Products Table -->
+            <div class="form-card">
+              <div class="form-card-title">📦 All Products</div>
+              <div style="overflow-x:auto">
+                <table class="data-table">
+                  <thead><tr><th>Name</th><th>Category</th><th>Price</th><th>Stock</th><th>Action</th></tr></thead>
+                  <tbody id="productsTable">
+                    <tr><td colspan="5" style="text-align:center;color:#aaa;padding:20px">Loading products...</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ========== TAB 2: ADOPTABLE PETS ========== -->
+      <div class="tab-panel" id="tab-adoptable-pets">
+        <div class="row g-4">
+          <div class="col-lg-5">
+            <div class="form-card">
+              <div class="form-card-title">➕ Add Adoptable Pet</div>
+              <form id="adoptablePetForm" onsubmit="addAdoptablePet(event)">
+                <div class="mb-3">
+                  <label class="form-label">Pet Name *</label>
+                  <input type="text" class="form-control" id="adoptPetName" required placeholder="e.g. Max, Whiskers">
+                </div>
+                <div class="row g-2 mb-3">
+                  <div class="col-6">
+                    <label class="form-label">Species *</label>
+                    <select class="form-select" id="adoptPetSpecies" required>
+                      <option value="">-- Select --</option>
+                      <option value="Dog">🐶 Dog</option>
+                      <option value="Cat">🐱 Cat</option>
+                      <option value="Rabbit">🐰 Rabbit</option>
+                      <option value="Bird">🦜 Bird</option>
+                      <option value="Fish">🐠 Fish</option>
+                      <option value="Hamster">🐹 Hamster</option>
+                    </select>
+                  </div>
+                  <div class="col-6">
+                    <label class="form-label">Breed *</label>
+                    <input type="text" class="form-control" id="adoptPetBreed" required placeholder="e.g. Labrador">
+                  </div>
+                </div>
+                <div class="row g-2 mb-3">
+                  <div class="col-6">
+                    <label class="form-label">Age (years) *</label>
+                    <input type="number" class="form-control" id="adoptPetAge" required min="0" placeholder="2">
+                  </div>
+                  <div class="col-6">
+                    <label class="form-label">Gender *</label>
+                    <select class="form-select" id="adoptPetGender" required>
+                      <option value="">-- Select --</option>
+                      <option value="Male">Male</option>
+                      <option value="Female">Female</option>
+                    </select>
+                  </div>
+                </div>
+                <button type="submit" class="btn-submit">Add Pet ❤️</button>
+              </form>
+            </div>
+          </div>
+          <div class="col-lg-7">
+            <div class="form-card">
+              <div class="form-card-title">❤️ All Adoptable Pets</div>
+              <div style="overflow-x:auto">
+                <table class="data-table">
+                  <thead><tr><th>Name</th><th>Species</th><th>Breed</th><th>Age</th><th>Gender</th><th>Action</th></tr></thead>
+                  <tbody id="adoptablePetsTable">
+                    <tr><td colspan="6" style="text-align:center;color:#aaa;padding:20px">Loading adoptable pets...</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ========== TAB 3: VETS ========== -->
+      <div class="tab-panel" id="tab-vets">
+        <div class="row g-4">
+          <div class="col-lg-5">
+            <div class="form-card">
+              <div class="form-card-title">➕ Register New Vet</div>
+              <form id="vetForm" onsubmit="addVet(event)">
+                <div class="mb-3">
+                  <label class="form-label">Full Name *</label>
+                  <input type="text" class="form-control" id="vetName" required placeholder="Dr. Priya Sharma">
+                </div>
+                <div class="mb-3">
+                  <label class="form-label">Specialization *</label>
+                  <select class="form-select" id="vetSpec" required>
+                    <option value="">-- Select --</option>
+                    <option value="General Practice">General Practice</option>
+                    <option value="Small Animals">Small Animals</option>
+                    <option value="Surgery">Surgery</option>
+                    <option value="Dermatology">Dermatology</option>
+                    <option value="Dentistry">Dentistry</option>
+                    <option value="Cardiology">Cardiology</option>
+                    <option value="Oncology">Oncology</option>
+                  </select>
+                </div>
+                <div class="row g-2 mb-3">
+                  <div class="col-6">
+                    <label class="form-label">Phone</label>
+                    <input type="tel" class="form-control" id="vetPhone" placeholder="+91 98765 43210" required pattern="^\+91\s?\d{10}$" title="Enter +91 followed by 10 digits">
+                    <div class="form-text">Include country code +91 and 10 digits, e.g. +91 9876543210</div>
+                  </div>
+                  <div class="col-6">
+                    <label class="form-label">Email</label>
+                    <input type="email" class="form-control" id="vetEmail" placeholder="vet@pawcare.com">
+                  </div>
+                </div>
+                <div class="mb-3">
+                  <label class="form-label">Available Days</label>
+                  <input type="text" class="form-control" id="vetDays" placeholder="Mon,Tue,Wed,Thu,Fri">
+                </div>
+                <button type="submit" class="btn-submit">Register Vet 👨‍⚕️</button>
+              </form>
+            </div>
+          </div>
+          <div class="col-lg-7">
+            <div class="form-card">
+              <div class="form-card-title">👨‍⚕️ All Vets</div>
+              <div style="overflow-x:auto">
+                <table class="data-table">
+                  <thead><tr><th>Name</th><th>Specialization</th><th>Phone</th><th>Days</th><th>Action</th></tr></thead>
+                  <tbody id="vetsTable">
+                    <tr><td colspan="5" style="text-align:center;color:#aaa;padding:20px">Loading vets...</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ========== TAB 4: USERS ========== -->
+      <div class="tab-panel" id="tab-users">
+        <div class="form-card">
+          <div class="form-card-title">👤 Registered Users</div>
+          <div style="overflow-x:auto">
+            <table class="data-table">
+              <thead><tr><th>Name</th><th>Email</th><th>Phone</th><th>Role</th><th>Action</th></tr></thead>
+              <tbody id="usersTable">
+                <tr><td colspan="5" style="text-align:center;color:#aaa;padding:20px">Loading users...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ========== TAB 5: APPOINTMENTS ========== -->
+      <div class="tab-panel" id="tab-appointments">
+        <div class="form-card">
+          <div class="form-card-title">Appointment Requests</div>
+          <div style="overflow-x:auto">
+            <table class="data-table">
+              <thead><tr><th>Pet</th><th>Owner</th><th>Vet</th><th>Date</th><th>Time</th><th>Reason</th><th>Status</th><th>Action</th></tr></thead>
+              <tbody id="appointmentsTable">
+                <tr><td colspan="8" style="text-align:center;color:#aaa;padding:20px">Loading appointment requests...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ========== TAB 6: GROOMING REQUESTS ========== -->
+      <div class="tab-panel" id="tab-grooming-requests">
+        <div class="form-card">
+          <div class="form-card-title">✂️ Grooming Requests</div>
+          <div style="overflow-x:auto">
+            <table class="data-table">
+              <thead><tr><th>Pet</th><th>Owner</th><th>Service</th><th>Date</th><th>Time</th><th>Amount</th><th>Status</th><th>Action</th></tr></thead>
+              <tbody id="groomingRequestsTable">
+                <tr><td colspan="8" style="text-align:center;color:#aaa;padding:20px">Loading grooming requests...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ========== TAB 7: ADOPTIONS ========== -->
+      <div class="tab-panel" id="tab-adoptions">
+        <div class="form-card">
+          <div class="form-card-title">❤️ Adoption Applications</div>
+          <div style="overflow-x:auto">
+            <table class="data-table">
+              <thead><tr><th>Pet Name</th><th>Applicant</th><th>Phone</th><th>Home Type</th><th>Status</th><th>Action</th></tr></thead>
+              <tbody id="adoptionsTable">
+                <tr><td colspan="6" style="text-align:center;color:#aaa;padding:20px">Loading applications...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ========== TAB 8: FEEDBACK ========== -->
+      <div class="tab-panel" id="tab-feedback">
+        <div class="form-card">
+          <div class="form-card-title">⭐ All Feedback</div>
+          <div id="feedbackList">
+            <div style="text-align:center;color:#aaa;padding:30px">Loading feedback...</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ========== TAB 6: BILLS ========== -->
+      <div class="tab-panel" id="tab-bills">
+        <div class="form-card">
+          <div class="form-card-title">🧾 All Bills</div>
+          <div style="margin-bottom:20px">
+            <label class="form-label">Filter by Status:</label>
+            <select id="billStatusFilter" class="form-select" style="max-width:200px" onchange="filterBills()">
+              <option value="">-- All Bills --</option>
+              <option value="Pending">Pending</option>
+              <option value="Paid">Paid</option>
+              <option value="Cancelled">Cancelled</option>
+            </select>
+          </div>
+          <div style="overflow-x:auto">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Bill ID</th>
+                  <th>User</th>
+                  <th>Service Type</th>
+                  <th>Amount (₹)</th>
+                  <th>Status</th>
+                  <th>Date</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="billsTable">
+                <tr><td colspan="7" style="text-align:center;color:#aaa;padding:20px">Loading bills...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ========== TAB: MEDICAL RECORDS ========== -->
+      <div class="tab-panel" id="tab-medical-records">
+        <div class="row g-4">
+          <div class="col-lg-5">
+            <div class="form-card">
+              <div class="form-card-title">Write Medical Record</div>
+              <form id="adminMedicalRecordForm" onsubmit="saveAdminMedicalRecord(event)">
+                <div class="mb-3">
+                  <label class="form-label">Linked Appointment *</label>
+                  <select class="form-select" id="adminMedAppointment" required onchange="syncAdminAppointment('med')">
+                    <option value="">-- Select appointment --</option>
+                  </select>
+                </div>
+                <input type="hidden" id="adminMedPetId">
+                <input type="hidden" id="adminMedVetId">
+                <div class="mb-3">
+                  <label class="form-label">Visit Date *</label>
+                  <input type="date" class="form-control" id="adminMedVisitDate" required>
+                </div>
+                <div class="mb-3">
+                  <label class="form-label">Diagnosis *</label>
+                  <textarea class="form-control" id="adminMedDiagnosis" rows="2" required></textarea>
+                </div>
+                <div class="mb-3">
+                  <label class="form-label">Treatment Given *</label>
+                  <textarea class="form-control" id="adminMedTreatment" rows="2" required></textarea>
+                </div>
+                <div class="mb-3">
+                  <label class="form-label">Notes / Additional Instructions</label>
+                  <textarea class="form-control" id="adminMedNotes" rows="2"></textarea>
+                </div>
+                <button type="submit" class="btn-submit">Save Medical Record</button>
+              </form>
+            </div>
+          </div>
+          <div class="col-lg-7">
+            <div class="form-card">
+              <div class="form-card-title">Admin Medical Record Flow</div>
+              <p style="color:#666;margin:0">Select the completed appointment and write the diagnosis, treatment, and notes. Users will only be able to view this record.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ========== TAB: PRESCRIPTIONS ========== -->
+      <div class="tab-panel" id="tab-prescriptions">
+        <div class="row g-4">
+          <div class="col-lg-5">
+            <div class="form-card">
+              <div class="form-card-title">Write Prescription</div>
+              <form id="adminPrescriptionForm" onsubmit="saveAdminPrescription(event)">
+                <div class="mb-3">
+                  <label class="form-label">Linked Appointment *</label>
+                  <select class="form-select" id="adminRxAppointment" required onchange="syncAdminAppointment('rx')">
+                    <option value="">-- Select appointment --</option>
+                  </select>
+                </div>
+                <input type="hidden" id="adminRxPetId">
+                <input type="hidden" id="adminRxVetId">
+                <div class="mb-3">
+                  <label class="form-label">Prescription Date *</label>
+                  <input type="date" class="form-control" id="adminRxDate" required>
+                </div>
+                <div id="adminMedicinesContainer">
+                  <div class="medicine-row">
+                    <div class="row g-2">
+                      <div class="col-md-4"><label class="form-label">Medicine Name *</label><input type="text" class="form-control admin-med-name" required></div>
+                      <div class="col-md-3"><label class="form-label">Dosage</label><input type="text" class="form-control admin-med-dose"></div>
+                      <div class="col-md-3"><label class="form-label">Frequency</label><input type="text" class="form-control admin-med-frequency" placeholder="Twice daily"></div>
+                      <div class="col-md-2"><label class="form-label">Duration</label><input type="text" class="form-control admin-med-duration" placeholder="7 days"></div>
+                    </div>
+                  </div>
+                </div>
+                <button type="button" class="btn-add-med" onclick="addAdminMedicine()">Add Another Medicine</button>
+                <div class="mb-3 mt-3">
+                  <label class="form-label">Additional Instructions</label>
+                  <textarea class="form-control" id="adminRxInstructions" rows="2"></textarea>
+                </div>
+                <div class="mb-3">
+                  <label class="form-label">Dietary Advice</label>
+                  <textarea class="form-control" id="adminRxDiet" rows="2"></textarea>
+                </div>
+                <button type="submit" class="btn-submit">Save Prescription</button>
+              </form>
+            </div>
+          </div>
+          <div class="col-lg-7">
+            <div class="form-card">
+              <div class="form-card-title">All Prescriptions</div>
+              <div id="adminPrescriptionList" style="color:#aaa;text-align:center;padding:20px">Loading prescriptions...</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+
+      <!-- ========== TAB: VACCINATIONS ========== -->
+      <div class="tab-panel" id="tab-vaccinations">
+        <div class="vacc-admin-header">
+          <div class="icon">💉</div>
+          <div>
+            <h3>Vaccination Management</h3>
+            <p>Admin can add vaccination records here. Users can only view these records on their Vaccination page.</p>
+          </div>
+        </div>
+
+        <div class="row g-4">
+          <div class="col-lg-5">
+            <div class="form-card">
+              <div class="form-card-title">💉 Add Vaccination Record</div>
+              <form id="adminVaccForm" onsubmit="saveAdminVaccination(event)">
+                <div class="mb-3">
+                  <label class="form-label">User *</label>
+                  <select class="form-select" id="adminVaccUserId" required onchange="loadAdminUserPets()">
+                    <option value="">-- Select user --</option>
+                  </select>
+                </div>
+
+                <div class="mb-3">
+                  <label class="form-label">Pet *</label>
+                  <select class="form-select" id="adminVaccPetId" required onchange="loadAdminVaccinations(this.value)">
+                    <option value="">-- Select pet --</option>
+                  </select>
+                </div>
+
+                <div class="mb-3">
+                  <label class="form-label">Administering Vet</label>
+                  <select class="form-select" id="adminVaccVetId">
+                    <option value="">-- Select vet (optional) --</option>
+                  </select>
+                </div>
+
+                <div class="mb-3">
+                  <label class="form-label">Vaccine Name *</label>
+                  <input type="text" class="form-control" id="adminVaccineName" list="commonVaccines" required placeholder="e.g. Rabies">
+                  <datalist id="commonVaccines">
+                    <option value="Rabies"></option>
+                    <option value="Distemper"></option>
+                    <option value="Parvovirus"></option>
+                    <option value="Hepatitis"></option>
+                    <option value="Bordetella"></option>
+                    <option value="Leptospirosis"></option>
+                    <option value="Feline Panleukopenia"></option>
+                    <option value="Feline Herpes"></option>
+                    <option value="Calicivirus"></option>
+                  </datalist>
+                </div>
+
+                <div class="row g-2 mb-3">
+                  <div class="col-6">
+                    <label class="form-label">Date Given *</label>
+                    <input type="date" class="form-control" id="adminDateGiven" required>
+                  </div>
+                  <div class="col-6">
+                    <label class="form-label">Next Due Date</label>
+                    <input type="date" class="form-control" id="adminNextDueDate">
+                  </div>
+                </div>
+
+                <div class="mb-3">
+                  <label class="form-label">Batch / Lot Number</label>
+                  <input type="text" class="form-control" id="adminBatchNumber" placeholder="e.g. LOT2026-A">
+                </div>
+
+                <div class="mb-3">
+                  <label class="form-label">Notes</label>
+                  <textarea class="form-control" id="adminVaccNotes" rows="2" placeholder="Any reactions, dosage details..."></textarea>
+                </div>
+
+                <button type="submit" class="btn-submit" id="adminVaccSubmitBtn">Save Vaccination</button>
+              </form>
+            </div>
+          </div>
+
+          <div class="col-lg-7">
+            <div class="form-card">
+              <div class="form-card-title">📋 Vaccination Records</div>
+              <div id="adminVaccinationList" style="color:#aaa;text-align:center;padding:20px">
+                Select a user and pet to view vaccination records.
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- end page-body -->
+  </div>
+</div>
+
+<!-- CUSTOM CONFIRMATION DIALOG MODAL -->
+<div id="confirmModal" class="modal-overlay">
+  <div class="modal-dialog">
+    <div class="modal-header">
+      <h5 id="modalTitle">Confirm Action</h5>
+    </div>
+    <div class="modal-body" id="modalBody">
+      Are you sure you want to proceed?
+    </div>
+    <div class="modal-footer">
+      <button type="button" class="btn-modal-cancel" id="modalCancelBtn" onclick="cancelDeleteAction()">Cancel</button>
+      <button type="button" class="btn-modal-confirm" id="modalConfirmBtn">Delete</button>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+  // ============================================
+  // ON PAGE LOAD — Check admin role
+  // ============================================
+  window.addEventListener('load', () => {
+    if (!localStorage.getItem('isLoggedIn')) { window.location.href='login.html'; return; }
+    // Only ADMIN role can access this page
+    if (localStorage.getItem('userRole') !== 'ADMIN') {
+      alert('Access denied. Admin only!');
+      window.location.href = 'dashboard.html';
+      return;
+    }
+    loadProducts();
+    loadVets();
+    loadUsers();
+    loadAdoptablePets();
+    loadStats();
+    loadBills();
+
+    if (window.location.hash) {
+      openAdminTab(window.location.hash.substring(1));
+    }
+  });
+
+  // ============================================
+  // Tab switching
+  // ============================================
+  function showTab(tabName, btn) {
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.admin-tab').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.sidebar-link').forEach(l => l.classList.remove('active'));
+    document.getElementById(`tab-${tabName}`).classList.add('active');
+    if (btn) btn.classList.add('active');
+    // Load data for the selected tab
+    if (tabName === 'products') {
+      loadProducts();
+      loadVets();
+      loadUsers();
+    }
+    if (tabName === 'adoptable-pets') loadAdoptablePets();
+    if (tabName === 'appointments') loadAppointments();
+    if (tabName === 'grooming-requests') loadGroomingRequests();
+    if (tabName === 'users')     loadUsers();
+    if (tabName === 'adoptions') loadAdoptions();
+    if (tabName === 'feedback')  loadFeedback();
+    if (tabName === 'bills')     loadBills();
+    if (tabName === 'medical-records') loadAdminAppointmentOptions();
+    if (tabName === 'prescriptions') {
+      loadAdminAppointmentOptions();
+      loadAdminPrescriptions();
+    }
+    if (tabName === 'vaccinations') {
+      loadAdminVaccinationOptions();
+      document.getElementById('adminDateGiven').value = new Date().toISOString().split('T')[0];
+    }
+  }
+
+  function openAdminTab(tabName) {
+    const tab = Array.from(document.querySelectorAll('.admin-tab')).find(t => t.getAttribute('onclick')?.includes(`'${tabName}'`));
+    const sidebarLink = Array.from(document.querySelectorAll('.sidebar-link')).find(t => t.getAttribute('onclick')?.includes(`'${tabName}'`));
+    showTab(tabName, tab || sidebarLink);
+  }
+
+  async function loadAppointments() {
+    const tbody = document.getElementById('appointmentsTable');
+    try {
+      const res = await fetch('http://localhost:8080/api/appointments');
+      let list = await res.json();
+
+      // Sort appointment requests by latest date and time first
+      list.sort((a, b) => {
+        const dateA = new Date(`${a.appointmentDate || ''} ${a.appointmentTime || '00:00'}`);
+        const dateB = new Date(`${b.appointmentDate || ''} ${b.appointmentTime || '00:00'}`);
+        return dateB - dateA;
+      });
+
+      if (!list.length) {
+        tbody.innerHTML = `<tr><td colspan="8" style="text-align:center;color:#aaa;padding:20px">No appointment requests yet</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = list.map(a => {
+        const statusClass = a.status === 'Confirmed' || a.status === 'Completed' ? 'badge-active' : 'badge-inactive';
+        const actions = `
+          <button class="btn-edit" onclick="updateAppointmentStatus(${a.id}, 'Confirmed')">Approve</button>
+          <button class="btn-del" onclick="updateAppointmentStatus(${a.id}, 'Cancelled')">Reject</button>`;
+        return `<tr>
+          <td><strong>${a.petName || '-'}</strong></td>
+          <td>${a.ownerName || '-'}<br><span style="font-size:0.78rem;color:#888">${a.ownerPhone || ''}</span></td>
+          <td>${a.vetName || '-'}</td>
+          <td>${a.appointmentDate || '-'}</td>
+          <td>${a.appointmentTime || '-'}</td>
+          <td>${a.reason || '-'}</td>
+          <td><span class="${statusClass}">${a.status || 'Pending'}</span></td>
+          <td>${actions}</td>
+        </tr>`;
+      }).join('');
+    } catch(e) {
+      tbody.innerHTML = `<tr><td colspan="8" style="text-align:center;color:#aaa;padding:20px">Start backend to see appointment requests</td></tr>`;
+    }
+  }
+
+  async function updateAppointmentStatus(id, status) {
+    try {
+      await fetch(`http://localhost:8080/api/appointments/${id}/status`, {
+        method:'PUT', headers:{'Content-Type':'application/json'}, body:JSON.stringify({ status })
+      });
+      showAdminMsg(`Appointment ${status.toLowerCase()}!`, 'success');
+      loadAppointments();
+    } catch(e) {
+      showAdminMsg(`Appointment ${status.toLowerCase()} (demo)!`, 'success');
+    }
+  }
+
+  let adminAppointmentsCache = [];
+
+  async function loadAdminAppointmentOptions() {
+    try {
+      const res = await fetch('http://localhost:8080/api/appointments');
+      adminAppointmentsCache = await res.json();
+      const options = '<option value="">-- Select appointment --</option>' + adminAppointmentsCache.map(a =>
+        `<option value="${a.id}">#${a.id} | ${a.petName || 'Pet'} | ${a.ownerName || 'Owner'} | ${a.appointmentDate || '-'}</option>`
+      ).join('');
+      const medSelect = document.getElementById('adminMedAppointment');
+      const rxSelect = document.getElementById('adminRxAppointment');
+      if (medSelect) medSelect.innerHTML = options;
+      if (rxSelect) rxSelect.innerHTML = options;
+      if (document.getElementById('adminMedVisitDate')) document.getElementById('adminMedVisitDate').value = new Date().toISOString().split('T')[0];
+      if (document.getElementById('adminRxDate')) document.getElementById('adminRxDate').value = new Date().toISOString().split('T')[0];
+    } catch(e) {
+      showAdminMsg('Start backend to load appointment options.', 'error');
+    }
+  }
+
+  function syncAdminAppointment(type) {
+    const prefix = type === 'rx' ? 'adminRx' : 'adminMed';
+    const select = document.getElementById(`${prefix}Appointment`);
+    const appt = adminAppointmentsCache.find(a => String(a.id) === select.value);
+    document.getElementById(`${prefix}PetId`).value = appt?.petId || '';
+    document.getElementById(`${prefix}VetId`).value = appt?.vetId || '';
+  }
+
+  async function saveAdminMedicalRecord(event) {
+    event.preventDefault();
+    syncAdminAppointment('med');
+    const data = {
+      appointmentId: parseInt(document.getElementById('adminMedAppointment').value),
+      petId: parseInt(document.getElementById('adminMedPetId').value),
+      vetId: parseInt(document.getElementById('adminMedVetId').value) || null,
+      visitDate: document.getElementById('adminMedVisitDate').value,
+      diagnosis: document.getElementById('adminMedDiagnosis').value,
+      treatment: document.getElementById('adminMedTreatment').value,
+      notes: document.getElementById('adminMedNotes').value
+    };
+    try {
+      const res = await fetch('http://localhost:8080/api/medical-history', {
+        method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(data)
+      });
+      if (!res.ok) throw new Error('Save failed');
+      showAdminMsg('Medical record saved for the user to view.', 'success');
+      document.getElementById('adminMedicalRecordForm').reset();
+      document.getElementById('adminMedVisitDate').value = new Date().toISOString().split('T')[0];
+    } catch(e) {
+      showAdminMsg('Could not save medical record.', 'error');
+    }
+  }
+
+  function addAdminMedicine() {
+    const row = document.createElement('div');
+    row.className = 'medicine-row';
+    row.innerHTML = `
+      <button type="button" class="btn-del" onclick="this.closest('.medicine-row').remove()" style="position:absolute;right:12px;top:10px">Remove</button>
+      <div class="row g-2">
+        <div class="col-md-4"><label class="form-label">Medicine Name *</label><input type="text" class="form-control admin-med-name" required></div>
+        <div class="col-md-3"><label class="form-label">Dosage</label><input type="text" class="form-control admin-med-dose"></div>
+        <div class="col-md-3"><label class="form-label">Frequency</label><input type="text" class="form-control admin-med-frequency" placeholder="Twice daily"></div>
+        <div class="col-md-2"><label class="form-label">Duration</label><input type="text" class="form-control admin-med-duration" placeholder="7 days"></div>
+      </div>`;
+    document.getElementById('adminMedicinesContainer').appendChild(row);
+  }
+
+  async function saveAdminPrescription(event) {
+    event.preventDefault();
+    syncAdminAppointment('rx');
+    const names = document.querySelectorAll('.admin-med-name');
+    const doses = document.querySelectorAll('.admin-med-dose');
+    const freqs = document.querySelectorAll('.admin-med-frequency');
+    const durs = document.querySelectorAll('.admin-med-duration');
+    const medicines = [];
+    names.forEach((field, i) => {
+      if (field.value.trim()) {
+        medicines.push({
+          medicineName: field.value.trim(),
+          dosage: doses[i]?.value || '',
+          frequency: freqs[i]?.value || '',
+          duration: durs[i]?.value || ''
+        });
+      }
+    });
+    if (!medicines.length) {
+      showAdminMsg('Add at least one medicine.', 'error');
+      return;
+    }
+    const data = {
+      appointmentId: parseInt(document.getElementById('adminRxAppointment').value),
+      petId: parseInt(document.getElementById('adminRxPetId').value),
+      vetId: parseInt(document.getElementById('adminRxVetId').value) || null,
+      prescribedDate: document.getElementById('adminRxDate').value,
+      medicines,
+      instructions: document.getElementById('adminRxInstructions').value,
+      dietAdvice: document.getElementById('adminRxDiet').value
+    };
+    try {
+      const res = await fetch('http://localhost:8080/api/prescriptions', {
+        method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(data)
+      });
+      if (!res.ok) throw new Error('Save failed');
+      showAdminMsg('Prescription saved for the user to view.', 'success');
+      document.getElementById('adminPrescriptionForm').reset();
+      document.getElementById('adminRxDate').value = new Date().toISOString().split('T')[0];
+      loadAdminPrescriptions();
+    } catch(e) {
+      showAdminMsg('Could not save prescription.', 'error');
+    }
+  }
+
+  async function loadAdminPrescriptions() {
+    const div = document.getElementById('adminPrescriptionList');
+    if (!div) return;
+    try {
+      const res = await fetch('http://localhost:8080/api/prescriptions');
+      const list = await res.json();
+      if (!list.length) {
+        div.innerHTML = '<p style="color:#aaa;text-align:center;padding:20px">No prescriptions yet</p>';
+        return;
+      }
+      div.innerHTML = list.map(rx => `
+        <div style="background:#fafafa;border-radius:12px;padding:12px;margin-bottom:10px;border-left:4px solid #6c5ce7">
+          <strong>Prescription #${rx.id}</strong>
+          <div style="font-size:0.82rem;color:#666">Pet #${rx.petId || '-'} | Appointment #${rx.appointmentId || '-'} | ${rx.prescribedDate || '-'}</div>
+          <div style="font-size:0.84rem;color:#555;margin-top:6px">${(rx.medicines || []).map(m => m.medicineName).join(', ') || 'No medicines listed'}</div>
+        </div>`).join('');
+    } catch(e) {
+      div.innerHTML = '<p style="color:#aaa;text-align:center;padding:20px">Start backend to see prescriptions</p>';
+    }
+  }
+
+  async function loadGroomingRequests() {
+    const tbody = document.getElementById('groomingRequestsTable');
+    try {
+      const res = await fetch('http://localhost:8080/api/grooming/all');
+      let list = await res.json();
+
+      // Sort grooming requests by latest date and time first
+      list.sort((a, b) => {
+        const dateA = new Date(`${a.appointmentDate || ''} ${a.appointmentTime || '00:00'}`);
+        const dateB = new Date(`${b.appointmentDate || ''} ${b.appointmentTime || '00:00'}`);
+        return dateB - dateA;
+      });
+
+      if (!list.length) {
+        tbody.innerHTML = `<tr><td colspan="8" style="text-align:center;color:#aaa;padding:20px">No grooming requests yet</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = list.map(g => {
+        const status = g.status || 'Pending';
+        const statusClass = status === 'Approved' || status === 'Completed' ? 'badge-active' : 'badge-inactive';
+        const actions = `
+          <button class="btn-edit" onclick="updateGroomingStatus(${g.id}, 'Approved')">Approve</button>
+          <button class="btn-del" onclick="updateGroomingStatus(${g.id}, 'Rejected')">Reject</button>`;
+        return `<tr>
+          <td><strong>${g.petName || '-'}</strong></td>
+          <td>${g.ownerName || '-'}<br><span style="font-size:0.78rem;color:#888">${g.ownerPhone || ''}</span></td>
+          <td>${g.serviceType || '-'}</td>
+          <td>${g.appointmentDate || '-'}</td>
+          <td>${g.appointmentTime || '-'}</td>
+          <td>&#8377;${g.amount || 0}</td>
+          <td><span class="${statusClass}">${status}</span></td>
+          <td>${actions}</td>
+        </tr>`;
+      }).join('');
+    } catch(e) {
+      tbody.innerHTML = `<tr><td colspan="8" style="text-align:center;color:#aaa;padding:20px">Start backend to see grooming requests</td></tr>`;
+    }
+  }
+
+  async function updateGroomingStatus(id, status) {
+    try {
+      await fetch(`http://localhost:8080/api/grooming/${id}/status`, {
+        method:'PUT', headers:{'Content-Type':'application/json'}, body:JSON.stringify({ status })
+      });
+      showAdminMsg(`Grooming request ${status.toLowerCase()}!`, 'success');
+      loadGroomingRequests();
+    } catch(e) {
+      showAdminMsg(`Grooming request ${status.toLowerCase()} (demo)!`, 'success');
+    }
+  }
+
+  // ============================================
+  // PRODUCTS
+  // ============================================
+  let productsCache = [];
+
+  function resetProductForm() {
+    document.getElementById('productForm').reset();
+    document.getElementById('editingProductId').value = '';
+    document.getElementById('productFormTitle').textContent = 'Add New Product';
+    document.getElementById('productSubmitBtn').textContent = 'Add Product';
+    document.getElementById('cancelProductEditBtn').style.display = 'none';
+  }
+
+  async function loadProducts() {
+    const tbody = document.getElementById('productsTable');
+    try {
+      const res  = await fetch('http://localhost:8080/api/products');
+      const list = await res.json();
+      productsCache = list;
+      document.getElementById('statProducts').textContent = list.length;
+      tbody.innerHTML = list.map(p => `<tr>
+        <td><strong>${p.name}</strong></td>
+        <td>${p.category}</td>
+        <td>&#8377;${p.price}</td>
+        <td><span class="${p.stock>0?'badge-active':'badge-inactive'}">${p.stock} units</span></td>
+        <td>
+          <button class="btn-edit" onclick="editProduct(${p.id})">Edit</button>
+          <button class="btn-del" onclick="deleteProduct(${p.id})">Delete</button>
+        </td>
+      </tr>`).join('');
+    } catch(e) {
+      tbody.innerHTML = `<tr><td><strong>Royal Canin</strong></td><td>Food</td><td>&#8377;850</td><td><span class="badge-active">20 units</span></td><td><button class="btn-del">Delete</button></td></tr>`;
+      document.getElementById('statProducts').textContent = 8;
+    }
+  }
+
+  function editProduct(id) {
+    const product = productsCache.find(p => p.id === id);
+    if (!product) return;
+
+    document.getElementById('editingProductId').value = product.id;
+    document.getElementById('prodName').value = product.name || '';
+    document.getElementById('prodCategory').value = product.category || '';
+    document.getElementById('prodPrice').value = product.price || '';
+    document.getElementById('prodStock').value = product.stock ?? 0;
+    document.getElementById('prodDesc').value = product.description || '';
+    document.getElementById('productFormTitle').textContent = 'Edit Product';
+    document.getElementById('productSubmitBtn').textContent = 'Update Product';
+    document.getElementById('cancelProductEditBtn').style.display = 'inline-block';
+    document.getElementById('productForm').scrollIntoView({ behavior:'smooth', block:'center' });
+  }
+
+  function cancelProductEdit() {
+    resetProductForm();
+  }
+
+  async function addProduct(event) {
+    event.preventDefault();
+    const editingId = document.getElementById('editingProductId').value;
+    const data = {
+      name:        document.getElementById('prodName').value,
+      category:    document.getElementById('prodCategory').value,
+      price:       parseFloat(document.getElementById('prodPrice').value),
+      stock:       parseInt(document.getElementById('prodStock').value),
+      description: document.getElementById('prodDesc').value
+    };
+    try {
+      const res = await fetch(`http://localhost:8080/api/products${editingId ? '/' + editingId : ''}`, {
+        method: editingId ? 'PUT' : 'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(data)
+      });
+      if (res.ok) {
+        showAdminMsg(editingId ? 'Product updated!' : 'Product added!', 'success');
+        resetProductForm();
+        loadProducts();
+      }
+    } catch(e) {
+      showAdminMsg(editingId ? 'Product updated (demo)!' : 'Product added (demo)!', 'success');
+      resetProductForm();
+    }
+  }
+
+  async function deleteProduct(id) {
+    showConfirmDialog('🗑️ Delete Product', 'Are you sure you want to permanently delete this product? This action cannot be undone.', 'product', id);
+  }
+
+  async function deleteProductConfirmed(id) {
+    try {
+      const response = await fetch(`http://localhost:8080/api/products/${id}`, { method:'DELETE' });
+      let respBody = '';
+      try {
+        const clone = response.clone();
+        const ct = clone.headers.get('content-type') || '';
+        if (ct.includes('application/json')) respBody = JSON.stringify(await clone.json());
+        else respBody = await clone.text();
+      } catch(ex) { respBody = '[unable to read response body]'; }
+      console.log('deleteProductConfirmed response', response.status, respBody);
+      if (response.ok) {
+        showAdminMsg('✅ Product deleted!', 'success');
+        loadProducts();
+      } else {
+        showAdminMsg('❌ Error: Could not delete the product.', 'error');
+      }
+    } catch(e) {
+      console.error('Error deleting product:', e);
+      showAdminMsg('❌ Something went wrong. Check the console.', 'error');
+    }
+  }
+
+  // ============================================
+  // VETS
+  // ============================================
+  async function loadVets() {
+    const tbody = document.getElementById('vetsTable');
+    try {
+      const res  = await fetch('http://localhost:8080/api/vets');
+      const list = await res.json();
+      document.getElementById('statVets').textContent = list.length;
+      tbody.innerHTML = list.map(v => `<tr>
+        <td><strong>👨‍⚕️ Dr. ${v.name}</strong></td>
+        <td>${v.specialization}</td>
+        <td>${v.phone||'-'}</td>
+        <td>${v.availableDays||'-'}</td>
+        <td><button class="btn-del" onclick="deleteVet(${v.id})">🗑️ Remove</button></td>
+      </tr>`).join('');
+    } catch(e) {
+      tbody.innerHTML = `<tr><td><strong>👨‍⚕️ Priya</strong></td><td>Small Animals</td><td>+91 12345 67890</td><td>Mon-Fri</td><td><button class="btn-del">🗑️</button></td></tr>`;
+      document.getElementById('statVets').textContent = 3;
+    }
+  }
+
+  async function addVet(event) {
+    event.preventDefault();
+    const data = {
+      name:           document.getElementById('vetName').value,
+      specialization: document.getElementById('vetSpec').value,
+      phone:          document.getElementById('vetPhone').value,
+      email:          document.getElementById('vetEmail').value,
+      availableDays:  document.getElementById('vetDays').value
+    };
+    try {
+      const res = await fetch('http://localhost:8080/api/vets', {
+        method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(data)
+      });
+      if (res.ok) { showAdminMsg('✅ Vet registered!','success'); document.getElementById('vetForm').reset(); loadVets(); }
+    } catch(e) { showAdminMsg('✅ Vet registered (demo)!','success'); document.getElementById('vetForm').reset(); }
+  }
+
+  // async function deleteVet(id) {
+  //   if (!confirm('Remove this vet?')) return;
+  //   try { await fetch(`http://localhost:8080/api/vets/${id}`,{method:'DELETE'}); loadVets(); } catch(e) {}
+  // }
+
+ function deleteVet(id) {
+    showConfirmDialog('🗑️ Remove Veterinarian', 'Are you sure you want to remove this veterinarian from the system? This action cannot be undone.', 'vet', id);
+}
+
+async function deleteVetConfirmed(id) {
+    try {
+        const response = await fetch(`http://localhost:8080/api/vets/${id}`, { method: 'DELETE' });
+        if (response.ok) {
+            showAdminMsg('✅ Veterinarian removed successfully!', 'success');
+            loadVets();
+        } else {
+            showAdminMsg('❌ Error: Could not delete the vet.', 'error');
+        }
+    } catch(error) {
+        console.error('Error:', error);
+        showAdminMsg('❌ Something went wrong. Check the console.', 'error');
+    }
+}
+
+  // ============================================
+  // ADOPTABLE PETS
+  // ============================================
+  async function loadAdoptablePets() {
+    const tbody = document.getElementById('adoptablePetsTable');
+    try {
+      const res  = await fetch('http://localhost:8080/api/adoptable-pets');
+      const list = await res.json();
+      tbody.innerHTML = list.map(p => `<tr>
+        <td><strong>${p.name}</strong></td>
+        <td>${p.species}</td>
+        <td>${p.breed}</td>
+        <td>${p.age} yrs</td>
+        <td>${p.gender}</td>
+        <td><button class="btn-del" onclick="deleteAdoptablePet(${p.id})">🗑️ Remove</button></td>
+      </tr>`).join('');
+    } catch(e) {
+      tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;color:#aaa;padding:20px">No adoptable pets yet</td></tr>`;
+    }
+  }
+
+  async function addAdoptablePet(event) {
+    event.preventDefault();
+    const data = {
+      name:    document.getElementById('adoptPetName').value,
+      species: document.getElementById('adoptPetSpecies').value,
+      breed:   document.getElementById('adoptPetBreed').value,
+      age:     parseInt(document.getElementById('adoptPetAge').value),
+      gender:  document.getElementById('adoptPetGender').value
+    };
+    try {
+      const res = await fetch('http://localhost:8080/api/adoptable-pets', {
+        method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(data)
+      });
+      if (res.ok) {
+        showAdminMsg('✅ Adoptable pet added!', 'success');
+        document.getElementById('adoptablePetForm').reset();
+        loadAdoptablePets();
+      }
+    } catch(e) {
+      showAdminMsg('✅ Adoptable pet added (demo)!', 'success');
+      document.getElementById('adoptablePetForm').reset();
+    }
+  }
+
+  async function deleteAdoptablePet(id) {
+    showConfirmDialog('🗑️ Remove Adoptable Pet', 'Are you sure you want to remove this adoptable pet from the system? This action cannot be undone.', 'pet', id);
+  }
+
+  async function deleteAdoptablePetConfirmed(id) {
+    try {
+      const response = await fetch(`http://localhost:8080/api/adoptable-pets/${id}`, { method:'DELETE' });
+      let respBody = '';
+      try {
+        const clone = response.clone();
+        const ct = clone.headers.get('content-type') || '';
+        if (ct.includes('application/json')) respBody = JSON.stringify(await clone.json());
+        else respBody = await clone.text();
+      } catch(ex) { respBody = '[unable to read response body]'; }
+      console.log('deleteAdoptablePetConfirmed response', response.status, respBody);
+      if (response.ok) {
+        loadAdoptablePets();
+        showAdminMsg('✅ Pet removed!', 'success');
+      } else {
+        showAdminMsg('❌ Error: Could not remove the pet.', 'error');
+      }
+    } catch(e) {
+      console.error('Error deleting adoptable pet:', e);
+      showAdminMsg('❌ Something went wrong. Check the console.', 'error');
+    }
+  }
+
+
+  // ============================================
+  // USERS
+  // ============================================
+  async function loadUsers() {
+    const tbody = document.getElementById('usersTable');
+    try {
+      const res  = await fetch('http://localhost:8080/api/users');
+      const list = await res.json();
+      document.getElementById('statUsers').textContent = list.length;
+      tbody.innerHTML = list.map(u => `<tr data-user-id="${u.id}">
+        <td><strong>${u.name}</strong></td>
+        <td>${u.email}</td>
+        <td>${u.phone||'-'}</td>
+        <td><span class="${u.role==='ADMIN'?'badge-inactive':'badge-active'}">${u.role}</span></td>
+        <td><button class="btn-del" onclick="deleteUser(${u.id})">🗑️ Remove</button></td>
+      </tr>`).join('');
+    } catch(e) {
+      tbody.innerHTML = `<tr><td><strong>John Doe</strong></td><td>john@test.com</td><td>+91 98765</td><td><span class="badge-active">USER</span></td><td><button class="btn-del">🗑️</button></td></tr>`;
+      document.getElementById('statUsers').textContent = 12;
+    }
+  }
+
+  async function deleteUser(id) {
+    showConfirmDialog('🗑️ Delete User', 'Are you sure you want to permanently delete this user account? This action cannot be undone and all user data will be removed.', 'user', id);
+  }
+
+  async function deleteUserConfirmed(id) {
+    try {
+      const response = await fetch(`http://localhost:8080/api/users/${id}`, { method:'DELETE' });
+      let respBody = '';
+      try {
+        const clone = response.clone();
+        const ct = clone.headers.get('content-type') || '';
+        if (ct.includes('application/json')) respBody = JSON.stringify(await clone.json());
+        else respBody = await clone.text();
+      } catch(ex) { respBody = '[unable to read response body]'; }
+      console.log('deleteUserConfirmed response', response.status, respBody);
+      if (response.ok) {
+        loadUsers();
+        removeUserRowById(id);
+        showAdminMsg('✅ User deleted successfully!', 'success');
+      } else {
+        showAdminMsg('❌ Error: Could not delete the user.', 'error');
+      }
+    } catch(e) {
+      console.error('Error deleting user:', e);
+      showAdminMsg('❌ Something went wrong. Check the console.', 'error');
+    }
+  }
+
+  function removeUserRowById(id) {
+    const row = document.querySelector(`#usersTable tr[data-user-id="${id}"]`);
+    if (row) row.remove();
+  }
+
+  // ============================================
+  // ADOPTIONS
+  // ============================================
+  async function loadAdoptions() {
+    const tbody = document.getElementById('adoptionsTable');
+    try {
+      const res  = await fetch('http://localhost:8080/api/adoptions');
+      const list = await res.json();
+      tbody.innerHTML = list.map(a => `<tr>
+        <td><strong>🐾 ${a.petName}</strong></td>
+        <td>${a.adopterName}</td>
+        <td>${a.adopterPhone}</td>
+        <td>${a.homeType}</td>
+        <td><span class="${a.status==='Approved'?'badge-active':'badge-inactive'}">${a.status}</span></td>
+        <td>
+          <button class="btn-edit" onclick="approveAdoption(${a.id})">Approve</button>
+          <button class="btn-del"  onclick="rejectAdoption(${a.id})">Reject</button>
+        </td>
+      </tr>`).join('');
+    } catch(e) {
+      tbody.innerHTML = `<tr><td><strong>🐾 Max</strong></td><td>Riya Mehta</td><td>+91 98765</td><td>Apartment</td><td><span class="badge-inactive">Pending</span></td><td><button class="btn-edit">✅</button></td></tr>`;
+    }
+  }
+
+  async function approveAdoption(id) {
+    try {
+      await fetch(`http://localhost:8080/api/adoptions/${id}/approve`, { method:'PUT' });
+      showAdminMsg('✅ Adoption approved!','success'); loadAdoptions();
+    } catch(e) { showAdminMsg('✅ Approved (demo)','success'); }
+  }
+
+  async function rejectAdoption(id) {
+    try {
+      await fetch(`http://localhost:8080/api/adoptions/${id}/reject`, { method:'PUT' });
+      loadAdoptions();
+    } catch(e) {}
+  }
+
+  // ============================================
+  // FEEDBACK
+  // ============================================
+  async function loadFeedback() {
+    const div = document.getElementById('feedbackList');
+    try {
+      const res  = await fetch('http://localhost:8080/api/feedback');
+      const list = await res.json();
+      div.innerHTML = list.map(f => `
+        <div style="background:#fafafa;border-radius:14px;padding:16px;margin-bottom:12px;border-left:4px solid #feca57">
+          <div style="display:flex;justify-content:space-between;margin-bottom:6px">
+            <strong>${'⭐'.repeat(f.rating)}</strong>
+            <span style="font-size:0.78rem;color:#aaa">${f.serviceType} • ${new Date(f.createdAt).toLocaleDateString('en-IN')}</span>
+          </div>
+          <p style="font-size:0.88rem;color:#555;margin:0">${f.reviewText}</p>
+          <span style="font-size:0.78rem;color:#aaa">— User #${f.userId}</span>
+        </div>`).join('');
+    } catch(e) {
+      div.innerHTML = `<div style="background:#fafafa;border-radius:14px;padding:16px;border-left:4px solid #feca57"><strong>⭐⭐⭐⭐⭐</strong><p style="margin:8px 0 4px;font-size:0.88rem">"Excellent service! Buddy loves the clinic."</p><span style="font-size:0.78rem;color:#aaa">— Vet Appointment</span></div>`;
+    }
+  }
+
+  async function loadStats() {
+    try {
+      const res  = await fetch('http://localhost:8080/api/bills/pending/count');
+      const data = await res.json();
+      document.getElementById('statBills').textContent = data.count || 0;
+    } catch(e) { document.getElementById('statBills').textContent = 5; }
+  }
+
+  // ============================================
+  // Load all bills from all services
+  // ============================================
+  let allBills = [];
+  async function loadBills() {
+    const tbody = document.getElementById('billsTable');
+    tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;color:#aaa;padding:20px">Loading bills...</td></tr>';
+    
+    try {
+      // Fetch all bills from the API
+      const res = await fetch('http://localhost:8080/api/bills');
+      if (!res.ok) {
+        throw new Error('Failed to fetch bills');
+      }
+      
+      const data = await res.json();
+      allBills = Array.isArray(data) ? data : [];
+      
+      if (allBills.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;color:#aaa;padding:20px">No bills found</td></tr>';
+      } else {
+        displayBills(allBills);
+      }
+    } catch(e) {
+      console.error('Error loading bills:', e);
+      tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;color:#e74c3c;padding:20px">Error loading bills: ' + e.message + '</td></tr>';
+    }
+  }
+
+  function displayBills(bills) {
+    const tbody = document.getElementById('billsTable');
+    if (bills.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;color:#aaa;padding:20px">No bills found</td></tr>';
+      return;
+    }
+    
+    tbody.innerHTML = bills.map(bill => {
+      let status = (bill.status || 'Pending');
+      let badgeClass = 'badge-pending';
+      if (status.toLowerCase() === 'paid') badgeClass = 'badge-paid';
+      else if (status.toLowerCase() === 'cancelled') badgeClass = 'badge-cancelled';
+      // Add more status badge classes if needed
+      return `
+        <tr>
+          <td>#${bill.id}</td>
+          <td>${bill.userName || 'User #' + bill.userId}</td>
+          <td>${bill.serviceType || 'Service'}</td>
+          <td>₹${(bill.amount || 0).toFixed(2)}</td>
+          <td>
+            <span class="${badgeClass}">
+              ${status}
+            </span>
+          </td>
+          <td>${new Date(bill.createdAt).toLocaleDateString('en-IN')}</td>
+          <td>
+            <button class="btn-edit" onclick="window.open('bill-details.html?id=${bill.id}', '_blank')">View</button>
+            ${status === 'Pending' ? `
+              <button class="btn-del" onclick="markBillAsPaid(${bill.id})">Mark Paid</button>
+            ` : ''}
+          </td>
+        </tr>
+      `;
+    }).join('');
+  }
+
+  function filterBills() {
+    const status = document.getElementById('billStatusFilter').value;
+    
+    let filteredBills = allBills;
+    if (status) {
+      filteredBills = allBills.filter(b => {
+        const billStatus = (b.status || 'Pending').toLowerCase();
+        return billStatus === status.toLowerCase();
+      });
+    }
+
+    displayBills(filteredBills);
+  }
+
+  // viewBillDetails is now handled by opening bill-details.html in a new tab
+
+  async function markBillAsPaid(billId) {
+    if (confirm('Mark this bill as PAID?')) {
+      try {
+        const res = await fetch(`http://localhost:8080/api/bills/${billId}/pay`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' }
+        });
+        if (res.ok) {
+          showAdminMsg('Bill marked as paid!', 'success');
+          loadBills();
+        } else {
+          showAdminMsg('Error updating bill', 'error');
+        }
+      } catch(e) {
+        showAdminMsg('Error: ' + e.message, 'error');
+      }
+    }
+  }
+
+  function showAdminMsg(t, type) { const b=document.getElementById('adminMsg'); b.textContent=t; b.className=`msg-box msg-${type}`; setTimeout(()=>b.className='msg-box',3000); }
+  
+  // ============================================
+  // CUSTOM CONFIRMATION DIALOG
+  // ============================================
+  let confirmActionType = null;
+  let confirmActionId = null;
+  
+  function showConfirmDialog(title, message, actionType, actionId) {
+    const overlay = document.getElementById('confirmModal');
+    const titleEl = document.getElementById('modalTitle');
+    const bodyEl = document.getElementById('modalBody');
+    const confirmBtn = document.getElementById('modalConfirmBtn');
+    
+    titleEl.textContent = title;
+    bodyEl.textContent = message;
+    
+    confirmActionType = actionType;
+    confirmActionId = actionId;
+    console.log('showConfirmDialog ->', { actionType, actionId });
+    
+    if (confirmBtn) {
+      confirmBtn.style.pointerEvents = 'auto';
+      confirmBtn.style.zIndex = '9999';
+      confirmBtn.removeEventListener('click', handleConfirmButtonClick);
+      confirmBtn.removeEventListener('pointerdown', handleConfirmButtonClick, true);
+      confirmBtn.addEventListener('click', handleConfirmButtonClick);
+      confirmBtn.addEventListener('pointerdown', handleConfirmButtonClick, { capture: true });
+    }
+    overlay.classList.add('active');
+    confirmBtn?.focus();
+  }
+  
+  function cancelDeleteAction() {
+    const overlay = document.getElementById('confirmModal');
+    overlay.classList.remove('active');
+    confirmActionType = null;
+    confirmActionId = null;
+  }
+  
+  function handleConfirmButtonClick(event) {
+    event.stopPropagation();
+    console.log('modal confirm clicked (named listener)');
+    confirmDeleteAction();
+  }
+  
+  function confirmDeleteAction() {
+    const overlay = document.getElementById('confirmModal');
+    overlay.classList.remove('active');
+    console.log('confirmDeleteAction ->', { confirmActionType, confirmActionId });
+    if (!confirmActionType || confirmActionId == null) return;
+    
+    switch (confirmActionType) {
+      case 'product':
+        deleteProductConfirmed(confirmActionId);
+        break;
+      case 'vet':
+        deleteVetConfirmed(confirmActionId);
+        break;
+      case 'user':
+        deleteUserConfirmed(confirmActionId);
+        break;
+      case 'pet':
+        deleteAdoptablePetConfirmed(confirmActionId);
+        break;
+      default:
+        console.warn('Unknown confirm action type:', confirmActionType);
+    }
+    
+    confirmActionType = null;
+    confirmActionId = null;
+  }
+
+  // Close modal if clicking outside
+  document.addEventListener('click', function(event) {
+    const overlay = document.getElementById('confirmModal');
+    if (!overlay.classList.contains('active')) return;
+    if (event.target === overlay) {
+      overlay.classList.remove('active');
+      confirmActionType = null;
+      confirmActionId = null;
+    }
+  });
+  
+  document.addEventListener('DOMContentLoaded', function() {
+    const confirmBtn = document.getElementById('modalConfirmBtn');
+    if (confirmBtn) {
+      confirmBtn.addEventListener('click', function() {
+        console.log('modal confirm clicked via listener');
+        confirmDeleteAction();
+      });
+    }
+  });
+
+  function logout() { 
+    closeDropdown();
+    localStorage.clear(); 
+    window.location.href='login.html'; 
+  }
+
+  // ============================================
+  // SIDEBAR TOGGLE
+  // ============================================
+  function toggleSidebar() {
+    const sidebar = document.getElementById('sidebar');
+    const mainContent = document.querySelector('.main-content');
+    sidebar.classList.toggle('closed');
+    mainContent.classList.toggle('expanded');
+    closeDropdown();
+  }
+
+
+  // ============================================
+  // ADMIN VACCINATIONS
+  // ============================================
+  let adminVaccUsersCache = [];
+  let adminVaccVetsCache = [];
+
+  async function loadAdminVaccinationOptions() {
+    const userSelect = document.getElementById('adminVaccUserId');
+    const vetSelect = document.getElementById('adminVaccVetId');
+    if (!userSelect || !vetSelect) return;
+
+    if (!document.getElementById('adminDateGiven').value) {
+      document.getElementById('adminDateGiven').value = new Date().toISOString().split('T')[0];
+    }
+
+    try {
+      const userRes = await fetch('http://localhost:8080/api/users');
+      adminVaccUsersCache = await userRes.json();
+      userSelect.innerHTML = '<option value="">-- Select user --</option>' + adminVaccUsersCache
+        .filter(u => (u.role || '').toUpperCase() !== 'ADMIN')
+        .map(u => `<option value="${u.id}">${u.name || 'User'} (${u.email || 'No email'})</option>`)
+        .join('');
+    } catch (e) {
+      userSelect.innerHTML = '<option value="">-- Start backend to load users --</option>';
+    }
+
+    try {
+      const vetRes = await fetch('http://localhost:8080/api/vets');
+      adminVaccVetsCache = await vetRes.json();
+      vetSelect.innerHTML = '<option value="">-- Select vet (optional) --</option>' + adminVaccVetsCache
+        .map(v => `<option value="${v.id}">Dr. ${v.name}</option>`)
+        .join('');
+    } catch (e) {
+      vetSelect.innerHTML = '<option value="">-- No vets loaded --</option>';
+    }
+  }
+
+  async function loadAdminUserPets() {
+    const userId = document.getElementById('adminVaccUserId').value;
+    const petSelect = document.getElementById('adminVaccPetId');
+    const list = document.getElementById('adminVaccinationList');
+
+    petSelect.innerHTML = '<option value="">-- Select pet --</option>';
+    if (list) list.innerHTML = '<div style="color:#aaa;text-align:center;padding:20px">Select a pet to view vaccination records.</div>';
+    if (!userId) return;
+
+    try {
+      const res = await fetch(`http://localhost:8080/api/pets/user/${userId}`);
+      const pets = await res.json();
+      if (!pets.length) {
+        petSelect.innerHTML = '<option value="">-- This user has no pets --</option>';
+        return;
+      }
+      petSelect.innerHTML = '<option value="">-- Select pet --</option>' + pets
+        .map(p => `<option value="${p.id}">${p.name} (${p.species || 'Pet'})</option>`)
+        .join('');
+    } catch (e) {
+      petSelect.innerHTML = '<option value="">-- Start backend to load pets --</option>';
+    }
+  }
+
+  async function saveAdminVaccination(event) {
+    event.preventDefault();
+    const btn = document.getElementById('adminVaccSubmitBtn');
+    btn.disabled = true;
+    btn.textContent = 'Saving...';
+
+    const data = {
+      petId: parseInt(document.getElementById('adminVaccPetId').value),
+      vetId: document.getElementById('adminVaccVetId').value ? parseInt(document.getElementById('adminVaccVetId').value) : null,
+      vaccineName: document.getElementById('adminVaccineName').value.trim(),
+      dateGiven: document.getElementById('adminDateGiven').value,
+      nextDueDate: document.getElementById('adminNextDueDate').value || null,
+      batchNumber: document.getElementById('adminBatchNumber').value.trim(),
+      notes: document.getElementById('adminVaccNotes').value.trim()
+    };
+
+    try {
+      const res = await fetch('http://localhost:8080/api/vaccinations', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data)
+      });
+      if (!res.ok) throw new Error('Save failed');
+      showAdminMsg('Vaccination record saved. User can now view it in vaccination history.', 'success');
+      document.getElementById('adminVaccForm').reset();
+      document.getElementById('adminDateGiven').value = new Date().toISOString().split('T')[0];
+      loadAdminVaccinations(data.petId);
+    } catch (e) {
+      showAdminMsg('Could not save vaccination record. Please check backend/API.', 'error');
+    }
+
+    btn.disabled = false;
+    btn.textContent = 'Save Vaccination';
+  }
+
+  async function loadAdminVaccinations(petId) {
+    const list = document.getElementById('adminVaccinationList');
+    if (!list) return;
+    if (!petId) {
+      list.innerHTML = '<div style="color:#aaa;text-align:center;padding:20px">Select a pet to view vaccination records.</div>';
+      return;
+    }
+
+    list.innerHTML = '<div style="color:#aaa;text-align:center;padding:20px">Loading vaccination records...</div>';
+    try {
+      const res = await fetch(`http://localhost:8080/api/vaccinations/pet/${petId}`);
+      const records = await res.json();
+      if (!records.length) {
+        list.innerHTML = '<div style="color:#aaa;text-align:center;padding:20px">No vaccination records yet for this pet.</div>';
+        return;
+      }
+      list.innerHTML = records.map(r => `
+        <div class="vacc-record-card">
+          <strong>💉 ${r.vaccineName || 'Vaccine'}</strong>
+          <div class="meta">
+            Given: ${r.dateGiven ? new Date(r.dateGiven).toLocaleDateString('en-IN') : '-'}
+            ${r.nextDueDate ? ' | Next due: ' + new Date(r.nextDueDate).toLocaleDateString('en-IN') : ''}
+            ${r.vetName ? ' | Dr. ' + r.vetName : ''}
+          </div>
+          ${r.batchNumber ? `<div class="meta">Batch: ${r.batchNumber}</div>` : ''}
+          ${r.notes ? `<div class="notes">${r.notes}</div>` : ''}
+        </div>`).join('');
+    } catch (e) {
+      list.innerHTML = '<div style="color:#aaa;text-align:center;padding:20px">Start backend to view vaccination records.</div>';
+    }
+  }
+
+  // ============================================
+  // DROPDOWN MENU
+  // ============================================
+  function toggleDropdown() {
+    const dropdown = document.getElementById('logoutDropdown');
+    dropdown.classList.toggle('active');
+  }
+
+  function closeDropdown() {
+    const dropdown = document.getElementById('logoutDropdown');
+    dropdown.classList.remove('active');
+  }
+
+  // Close dropdown when clicking outside
+  document.addEventListener('click', function(event) {
+    const dropdown = document.getElementById('logoutDropdown');
+    const dropdownBtn = document.querySelector('.admin-dropdown-btn');
+    
+    if (dropdown && dropdownBtn && !dropdown.contains(event.target) && !dropdownBtn.contains(event.target)) {
+      dropdown.classList.remove('active');
+    }
+  });
+
+</script>
+  <script src="shared-ui.js"></script>
+</body>
+</html>
